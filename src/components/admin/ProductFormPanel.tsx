@@ -3,7 +3,6 @@ import type { FormEvent } from 'react';
 import { ImagePlus, Loader2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { supabase } from '../../lib/supabase';
-import { getPrimaryMedia } from '../../lib/catalog';
 import type { CatalogProduct, Category } from '../../lib/types';
 import ImageUpload from './ImageUpload';
 
@@ -92,6 +91,15 @@ export default function ProductFormPanel({ open, product, categories, onClose, o
     if (!Number.isFinite(stock) || stock < 0) {
       setError('Stock must be zero or greater.');
       return;
+    }
+    if (instagramUrl.trim()) {
+      try {
+        const parsed = new URL(instagramUrl.trim());
+        if (parsed.protocol !== 'https:' || !['instagram.com', 'www.instagram.com'].includes(parsed.hostname)) throw new Error();
+      } catch {
+        setError('Enter a valid Instagram post, reel, or profile URL.');
+        return;
+      }
     }
 
     setSaving(true);
