@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   Check,
   ChevronRight,
+  Instagram,
   Loader2,
   Minus,
   Plus,
@@ -241,6 +242,11 @@ export default function ProductPage() {
             </div>
 
             <p className="mt-4 text-sm leading-relaxed text-ink/65 sm:text-[0.95rem]">{product.description}</p>
+            {product.instagram_url && /^https?:\/\/(www\.)?instagram\.com\//i.test(product.instagram_url) && (
+              <a href={product.instagram_url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-lg border border-subtle-border bg-white px-4 py-2.5 text-sm font-semibold text-burgundy transition hover:bg-blush/40">
+                <Instagram size={17} /> View more photos & videos on Instagram
+              </a>
+            )}
 
             <div className="mt-5 flex flex-wrap items-baseline gap-3 border-y border-subtle-border py-4">
               <span className="font-playfair text-3xl font-bold text-burgundy">{formatCurrency(price)}</span>
