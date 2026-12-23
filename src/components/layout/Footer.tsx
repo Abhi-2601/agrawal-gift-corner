@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -34,6 +34,24 @@ const careLinks = [
 
 export default function Footer() {
   const [email, setEmail] = useState('');
+  const [contact, setContact] = useState({ address: 'Mathura, Uttar Pradesh, India', email: 'agrawalgiftcorner@gmail.com', whatsapp: '+91 75799 51781', instagram: 'https://www.instagram.com/agrawal_gift_corner/' });
+  useEffect(() => {
+    let active = true;
+    supabase.from('website_settings').select('key,value').in('key', ['store_address', 'store_email', 'whatsapp', 'instagram_url']).then(({ data }) => {
+      if (!active || !data) return;
+      const values: Record<string, string> = {};
+      data.forEach((row) => { values[row.key] = String(row.value ?? ''); });
+      setContact({
+        address: values.store_address || 'Mathura, Uttar Pradesh, India',
+        email: values.store_email || 'agrawalgiftcorner@gmail.com',
+        whatsapp: values.whatsapp || '+91 75799 51781',
+        instagram: values.instagram_url || 'https://www.instagram.com/agrawal_gift_corner/',
+      });
+    });
+    return () => { active = false; };
+  }, []);
+  const whatsappDigits = contact.whatsapp.replace(/\D/g, '');
+  const whatsappHref = whatsappDigits ? 'https://wa.me/' + whatsappDigits : '';
   const [status, setStatus] = useState<'idle' | 'saving' | 'done' | 'error'>('idle');
   const [statusMsg, setStatusMsg] = useState('');
 
@@ -78,12 +96,12 @@ export default function Footer() {
               </span>
             </Link>
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/70">
-              Thoughtful, handcrafted gifts and personalized hampers for life’s most meaningful moments. Made with care in Mathura.
+              Thoughtful, handcrafted gifts and personalized hampers for life’s most meaningful moments. Made with care for life’s most meaningful moments.
             </p>
             <div className="mt-6 space-y-3 text-sm text-white/75">
-              <p className="flex items-start gap-3"><MapPin size={17} className="mt-0.5 shrink-0 text-[#E9BFAE]" /> Mathura, Uttar Pradesh, India</p>
-              <a href="mailto:agrawalgiftcorner@gmail.com" className="flex items-center gap-3 transition-colors hover:text-white"><Mail size={17} className="shrink-0 text-[#E9BFAE]" /> agrawalgiftcorner@gmail.com</a>
-              <a href="https://wa.me/917579951781" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 transition-colors hover:text-white"><Phone size={17} className="shrink-0 text-[#E9BFAE]" /> +91 75799 51781</a>
+              <p className="flex items-start gap-3"><MapPin size={17} className="mt-0.5 shrink-0 text-[#E9BFAE]" /> {contact.address}</p>
+              <a href={`mailto:${contact.email}`} className="flex items-center gap-3 transition-colors hover:text-white"><Mail size={17} className="shrink-0 text-[#E9BFAE]" /> {contact.email}</a>
+              <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 transition-colors hover:text-white"><Phone size={17} className="shrink-0 text-[#E9BFAE]" /> {contact.whatsapp}</a>
             </div>
           </div>
 
@@ -131,13 +149,13 @@ export default function Footer() {
             )}
 
             <div className="mt-6 flex items-center gap-2.5">
-              <a href="https://www.instagram.com/agrawal_gift_corner/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="grid h-9 w-9 place-items-center rounded-lg border border-white/15 text-white/75 transition-colors hover:border-[#E9BFAE] hover:text-white">
+              <a href={contact.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="grid h-9 w-9 place-items-center rounded-lg border border-white/15 text-white/75 transition-colors hover:border-[#E9BFAE] hover:text-white">
                 <Camera size={16} />
               </a>
-              <a href="https://wa.me/917579951781" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="grid h-9 w-9 place-items-center rounded-lg border border-white/15 text-white/75 transition-colors hover:border-[#E9BFAE] hover:text-white">
+              <a href={whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="grid h-9 w-9 place-items-center rounded-lg border border-white/15 text-white/75 transition-colors hover:border-[#E9BFAE] hover:text-white">
                 <MessageCircle size={16} />
               </a>
-              <a href="mailto:agrawalgiftcorner@gmail.com" aria-label="Email" className="grid h-9 w-9 place-items-center rounded-lg border border-white/15 text-white/75 transition-colors hover:border-[#E9BFAE] hover:text-white">
+              <a href={`mailto:${contact.email}`} aria-label="Email" className="grid h-9 w-9 place-items-center rounded-lg border border-white/15 text-white/75 transition-colors hover:border-[#E9BFAE] hover:text-white">
                 <Mail size={16} />
               </a>
             </div>

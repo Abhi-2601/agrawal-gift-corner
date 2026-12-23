@@ -23,6 +23,7 @@ import { useAuthStore } from '../../hooks/useAuth';
 const NAV_ITEMS = [
   { label: 'Dashboard', to: '/admin', icon: LayoutDashboard, end: true },
   { label: 'Products', to: '/admin/products', icon: Package },
+  { label: 'Categories', to: '/admin/categories', icon: Gift },
   { label: 'Orders', to: '/admin/orders', icon: ShoppingBag },
   { label: 'Customers', to: '/admin/customers', icon: Users },
   { label: 'Reviews', to: '/admin/reviews', icon: Star },

@@ -1,31 +1,71 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Gift, ShieldCheck, Sparkles, Truck } from 'lucide-react';
 import heroImage from '../../assets/home/hero.webp';
+import { supabase } from '../../lib/supabase';
+
+const DEFAULT_HERO = {
+  eyebrow: 'Premium gifting destination',
+  title: 'Thoughtful gifts for',
+  highlight: 'every occasion',
+  description: 'Discover curated hampers, fresh flowers, and personalized keepsakes — beautifully crafted to make your loved ones feel truly special.',
+  image: '',
+  ctaLabel: 'Shop now',
+  ctaUrl: '/products',
+};
 
 export default function HomeHero() {
+  const [content, setContent] = useState(DEFAULT_HERO);
+
+  useEffect(() => {
+    let active = true;
+    supabase
+      .from('website_settings')
+      .select('key,value')
+      .in('key', ['hero_eyebrow', 'hero_title', 'hero_highlight', 'hero_description', 'hero_image_url', 'hero_cta_label', 'hero_cta_url'])
+      .then(({ data, error }) => {
+        if (!active || error || !data) return;
+        const values: Record<string, string> = {};
+        data.forEach((row) => {
+          const value = row.value;
+          values[row.key] = typeof value === 'string' ? value : String(value ?? '');
+        });
+        setContent({
+          eyebrow: values.hero_eyebrow || DEFAULT_HERO.eyebrow,
+          title: values.hero_title || DEFAULT_HERO.title,
+          highlight: values.hero_highlight || DEFAULT_HERO.highlight,
+          description: values.hero_description || DEFAULT_HERO.description,
+          image: values.hero_image_url || '',
+          ctaLabel: values.hero_cta_label || DEFAULT_HERO.ctaLabel,
+          ctaUrl: values.hero_cta_url || DEFAULT_HERO.ctaUrl,
+        });
+      });
+    return () => { active = false; };
+  }, []);
+
   return (
     <section className="relative overflow-hidden bg-[#F8EDE7]">
       <div className="absolute inset-y-0 right-0 hidden w-[45%] bg-[#F3DCD3] lg:block" aria-hidden />
       <div className="container-page relative grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-[1.02fr_0.98fr] lg:gap-8 lg:py-16">
         <div className="relative z-10 max-w-[36rem] motion-safe:animate-fade-up">
           <span className="inline-flex items-center gap-2 rounded-full border border-burgundy/10 bg-white/75 px-3.5 py-1.5 text-[0.7rem] font-semibold text-burgundy shadow-sm backdrop-blur">
-            <Gift size={14} aria-hidden /> Premium gifting destination
+            <Gift size={14} aria-hidden /> {content.eyebrow}
           </span>
 
           <h1 className="mt-5 font-playfair font-bold leading-[1.02] text-[#231614]">
-            Thoughtful gifts for
-            <span className="block italic text-burgundy">every occasion</span>
+            {content.title}
+            <span className="block italic text-burgundy">{content.highlight}</span>
           </h1>
 
           <p className="mt-4 max-w-[30rem] text-[0.95rem] leading-relaxed text-ink/70 sm:text-base">
-            Discover curated hampers, fresh flowers, and personalized keepsakes — beautifully crafted to make your loved ones feel truly special.
+            {content.description}
           </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <Link to="/products" className="btn-primary px-6 py-3">
-              Shop now <ArrowRight size={16} />
+            <Link to={content.ctaUrl || '/products'} className="btn-primary px-6 py-3">
+              {content.ctaLabel} <ArrowRight size={16} />
             </Link>
-            <Link to="/products?cat=Gift+Hampers" className="btn-secondary px-6 py-3">
+            <Link to="/products" className="btn-secondary px-6 py-3">
               Explore collections
             </Link>
           </div>
@@ -51,10 +91,11 @@ export default function HomeHero() {
           <div className="absolute -inset-3 rounded-[2.25rem] bg-white/40 blur-2xl" aria-hidden />
           <div className="relative overflow-hidden rounded-[2rem] border border-white/60 bg-[#F1D6CA] shadow-[0_22px_60px_rgba(74,13,21,0.16)]">
             <img
-              src={heroImage}
-              alt="A handcrafted gift hamper with flowers and a candle"
+              src={content.image || heroImage}
+              alt="Featured Agrawal Gift Corner collection"
               className="aspect-[5/4] w-full object-cover object-center sm:aspect-[6/5]"
               fetchPriority="high"
+              onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = heroImage; }}
             />
             <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#2B1715]/50 to-transparent" aria-hidden />
             <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3 rounded-xl border border-white/50 bg-white/90 px-4 py-3 shadow-lg backdrop-blur">

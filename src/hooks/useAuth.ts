@@ -85,11 +85,13 @@ export const useAuth = () => {
   }, [setSession, checkAdminStatus]);
 
   const signInWithGoogle = async () => {
-    const siteUrl = import.meta.env.VITE_SITE_URL || window.location.origin;
+    // Use the current deployment origin so Preview logins return to Preview,
+    // while Production logins continue returning to the Production domain.
+    const redirectTo = `${window.location.origin}/auth/callback`;
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${siteUrl}/auth/callback`,
+        redirectTo,
       }
     });
 

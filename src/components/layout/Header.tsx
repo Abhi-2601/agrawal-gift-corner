@@ -19,6 +19,8 @@ import { useWishlist } from '../../hooks/useWishlist';
 import { NAV_ITEMS } from '../../lib/homeData';
 import type { NavItem } from '../../lib/homeData';
 import BrandLogo from './BrandLogo';
+import { getCategories } from '../../services/productService';
+import type { Category } from '../../lib/types';
 
 const navText = 'text-[0.8rem] font-semibold tracking-[0.01em]';
 
@@ -179,6 +181,19 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [storeCategories, setStoreCategories] = useState<Category[]>([]);
+  useEffect(() => { let active = true; getCategories().then((items) => { if (active) setStoreCategories(items); }).catch(() => {}); return () => { active = false; }; }, []);
+  const categoryNav: NavItem[] = storeCategories
+    .filter((category) => category.show_in_navigation !== false)
+    .map((category) => ({
+      label: category.name,
+      to: `/products?cat=${encodeURIComponent(category.name)}`,
+    }));
+  const navItems: NavItem[] = [
+    { label: 'Home', to: '/' },
+    ...categoryNav,
+    ...NAV_ITEMS.filter((item) => item.label === 'More'),
+  ];
   const accountRef = useRef<HTMLDivElement>(null);
   const cartCount = useCartStore((state) => state.getTotalItems());
   const user = useAuthStore((state) => state.user);
@@ -322,7 +337,7 @@ export default function Header() {
 
       <nav aria-label="Primary" className="hidden border-t border-subtle-border bg-[#FBF6F2] lg:block">
         <ul className="container-page flex items-center justify-between py-1.5">
-          {NAV_ITEMS.map((item) => (
+          {navItems.map((item) => (
             <DesktopNavItem key={item.label} item={item} pathname={location.pathname} search={location.search} />
           ))}
         </ul>
@@ -332,7 +347,7 @@ export default function Header() {
         <div id="mobile-nav" className="max-h-[calc(100dvh-7.5rem)] overflow-y-auto border-t border-subtle-border bg-[#FFFCF8] lg:hidden">
           <nav aria-label="Mobile" className="container-page py-2">
             <ul>
-              {NAV_ITEMS.map((item) => (
+              {navItems.map((item) => (
                 <MobileNavItem key={item.label} item={item} onNavigate={closeMobile} />
               ))}
             </ul>

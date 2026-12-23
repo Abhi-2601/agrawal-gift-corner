@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import BenefitsStrip from '../components/home/BenefitsStrip';
-import CollectionCards from '../components/home/CollectionCards';
 import EditorialBanner from '../components/home/EditorialBanner';
 import HomeHero from '../components/home/HomeHero';
 import HomeProductSection from '../components/home/HomeProductSection';
@@ -56,7 +55,6 @@ export default function HomePage() {
       <HomeHero />
       <BenefitsStrip />
       <OccasionGrid />
-      <CollectionCards />
       <HomeProductSection products={products} loading={loading} error={error} onRetry={() => void load()} />
       <EditorialBanner
         title={editorial.title}

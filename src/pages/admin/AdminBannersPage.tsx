@@ -34,12 +34,19 @@ export default function AdminBannersPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [hero, setHero] = useState({ eyebrow: 'Premium gifting destination', title: 'Thoughtful gifts for', highlight: 'every occasion', description: 'Discover curated hampers, fresh flowers, and personalized keepsakes — beautifully crafted to make your loved ones feel truly special.', image_url: '', cta_label: 'Shop now', cta_url: '/products' });
+  const [heroSaving, setHeroSaving] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      setBanners(await getAdminBanners());
+      const [bannerRows, settingsResult] = await Promise.all([getAdminBanners(), supabase.from('website_settings').select('key,value').in('key', ['hero_eyebrow','hero_title','hero_highlight','hero_description','hero_image_url','hero_cta_label','hero_cta_url'])]);
+      if (settingsResult.error) throw settingsResult.error;
+      setBanners(bannerRows);
+      const values: Record<string, string> = {};
+      (settingsResult.data || []).forEach((row) => { values[row.key] = String(row.value ?? ''); });
+      setHero({ eyebrow: values.hero_eyebrow || 'Premium gifting destination', title: values.hero_title || 'Thoughtful gifts for', highlight: values.hero_highlight || 'every occasion', description: values.hero_description || 'Discover curated hampers, fresh flowers, and personalized keepsakes — beautifully crafted to make your loved ones feel truly special.', image_url: values.hero_image_url || '', cta_label: values.hero_cta_label || 'Shop now', cta_url: values.hero_cta_url || '/products' });
     } catch (loadError: any) {
       setError(loadError?.message || 'Could not load banners.');
     } finally {
@@ -126,6 +133,37 @@ export default function AdminBannersPage() {
     <div>
       <AdminPageHeader title="Banners" description="Manage the promotional banners shown on the storefront." actions={<button type="button" onClick={() => void load()} className="btn-secondary text-xs"><RefreshCw size={14} /> Refresh</button>} />
       {error ? <AdminError message={error} onRetry={() => void load()} /> : loading ? <AdminLoading label="Loading banners…" /> : (
+        <>
+        <form onSubmit={async (event) => {
+          event.preventDefault(); setHeroSaving(true);
+          try {
+            const entries: Array<[string, string]> = [
+              ['hero_eyebrow', hero.eyebrow], ['hero_title', hero.title], ['hero_highlight', hero.highlight],
+              ['hero_description', hero.description], ['hero_image_url', hero.image_url],
+              ['hero_cta_label', hero.cta_label], ['hero_cta_url', hero.cta_url],
+            ];
+            for (const [key, value] of entries) {
+              const { error: saveError } = await supabase.from('website_settings').upsert({ key, value, description: 'Homepage hero content', updated_at: new Date().toISOString() }, { onConflict: 'key' });
+              if (saveError) throw saveError;
+            }
+            toast.success('Homepage hero updated');
+          } catch (e: any) { toast.error(e?.message || 'Could not save homepage hero.'); }
+          finally { setHeroSaving(false); }
+        }} className="admin-card mb-4 p-5">
+          <div className="mb-4"><h2 className="font-playfair text-lg font-bold text-ink">Homepage top hero</h2><p className="text-[0.68rem] text-secondary-text">Controls the large top section with the signature collection image.</p></div>
+          <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
+            <ImageUpload value={hero.image_url} onChange={(v) => setHero((x) => ({ ...x, image_url: v }))} bucket="banners" label="Hero image" aspect="wide" />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div><label className="admin-label">Eyebrow text</label><input value={hero.eyebrow} onChange={(e) => setHero((x) => ({ ...x, eyebrow: e.target.value }))} className="admin-input" /></div>
+              <div><label className="admin-label">Main heading</label><input value={hero.title} onChange={(e) => setHero((x) => ({ ...x, title: e.target.value }))} className="admin-input" /></div>
+              <div><label className="admin-label">Highlighted heading</label><input value={hero.highlight} onChange={(e) => setHero((x) => ({ ...x, highlight: e.target.value }))} className="admin-input" /></div>
+              <div><label className="admin-label">Button text</label><input value={hero.cta_label} onChange={(e) => setHero((x) => ({ ...x, cta_label: e.target.value }))} className="admin-input" /></div>
+              <div className="sm:col-span-2"><label className="admin-label">Description</label><textarea rows={2} value={hero.description} onChange={(e) => setHero((x) => ({ ...x, description: e.target.value }))} className="admin-input resize-y" /></div>
+              <div className="sm:col-span-2"><label className="admin-label">Button link</label><input value={hero.cta_url} onChange={(e) => setHero((x) => ({ ...x, cta_url: e.target.value }))} className="admin-input" placeholder="/products" /></div>
+            </div>
+          </div>
+          <div className="mt-4 flex justify-end"><button type="submit" disabled={heroSaving} className="btn-primary text-xs"><Plus size={14} /> {heroSaving ? 'Saving…' : 'Save homepage hero'}</button></div>
+        </form>
         <div className="grid gap-4 xl:grid-cols-[360px_1fr]">
           <form onSubmit={save} className="admin-card h-fit p-5">
             <h2 className="font-playfair text-lg font-bold text-ink">{editingId ? 'Edit banner' : 'New banner'}</h2>
@@ -181,6 +219,7 @@ export default function AdminBannersPage() {
             )}
           </div>
         </div>
+        </>
       )}
     </div>
   );

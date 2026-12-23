@@ -32,11 +32,15 @@ export default function ProductFormPanel({ open, product, categories, onClose, o
   const [imageUrl, setImageUrl] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [availableCoupons, setAvailableCoupons] = useState<Array<{id:string;code:string}>>([]);
+  const [selectedCouponIds, setSelectedCouponIds] = useState<string[]>([]);
 
   useEffect(() => {
     if (!open) return;
     setError('');
+    void supabase.from('coupons').select('id,code').eq('is_active', true).eq('apply_to_all_products', false).order('code').then(({ data }) => setAvailableCoupons(data || []));
     if (product) {
+      void supabase.from('coupon_products').select('coupon_id').eq('product_id', product.id).then(({ data }) => setSelectedCouponIds((data || []).map((row) => row.coupon_id)));
       setForm({
         name: product.name || '',
         sku: product.sku || '',
@@ -50,6 +54,7 @@ export default function ProductFormPanel({ open, product, categories, onClose, o
       });
       setImageUrl(getPrimaryMedia(product)?.media_url || '');
     } else {
+      setSelectedCouponIds([]);
       setForm(EMPTY_FORM);
       setImageUrl('');
     }
@@ -111,6 +116,12 @@ export default function ProductFormPanel({ open, product, categories, onClose, o
       }
 
       if (productId) {
+        const { error: clearCouponError } = await supabase.from('coupon_products').delete().eq('product_id', productId);
+        if (clearCouponError) throw clearCouponError;
+        if (selectedCouponIds.length) {
+          const { error: couponError } = await supabase.from('coupon_products').insert(selectedCouponIds.map((coupon_id) => ({ coupon_id, product_id: productId })));
+          if (couponError) throw couponError;
+        }
         const existing = getPrimaryMedia(product);
         if (imageUrl) {
           if (existing?.id) {
@@ -176,6 +187,7 @@ export default function ProductFormPanel({ open, product, categories, onClose, o
             )}
 
             <ImageUpload value={imageUrl} onChange={setImageUrl} bucket="product-images" label="Product image" />
+            {availableCoupons.length > 0 && <div><label htmlFor="product-coupons" className="admin-label">Coupons for this product</label><select id="product-coupons" multiple value={selectedCouponIds} onChange={(event) => setSelectedCouponIds(Array.from(event.target.selectedOptions, (option) => option.value))} className="admin-input min-h-24">{availableCoupons.map((coupon) => <option key={coupon.id} value={coupon.id}>{coupon.code}</option>)}</select><p className="mt-1 text-[0.65rem] text-secondary-text">Select product-specific coupons. Global coupons are managed from the Coupons section.</p></div>}
 
             <div>
               <label htmlFor="product-name" className="admin-label">Product name *</label>
