@@ -65,7 +65,7 @@ export default function AdminSettingsPage() {
           <section className="admin-card p-5">
             <div className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-lg bg-[#FBEAEC] text-burgundy"><Settings size={17} /></span><div><h2 className="font-playfair text-lg font-bold text-ink">Brand identity</h2><p className="text-[0.68rem] text-secondary-text">Control the storefront logo, name, tagline and browser tab icon.</p></div></div>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <ImageUpload value={form.brand_logo_url} onChange={(v) => update('brand_logo_url', v)} bucket="banners" label="Logo image (optional)" aspect="wide" />
+              <ImageUpload value={form.brand_logo_url} onChange={(v) => update('brand_logo_url', v)} bucket="banners" label="Logo image (optional)" aspect="logo" />
               <ImageUpload value={form.favicon_url} onChange={(v) => update('favicon_url', v)} bucket="banners" label="Favicon (optional)" aspect="square" />
             </div>
             <p className="mt-2 text-[0.68rem] text-secondary-text">Recommended: logo 600 × 180 px (transparent PNG/WebP); favicon 64 × 64 px (square PNG/ICO). These are suggestions, not upload restrictions.</p>
