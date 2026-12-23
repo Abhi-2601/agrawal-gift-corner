@@ -15,11 +15,15 @@ function GoogleMark() {
 }
 
 export default function LoginPage() {
-  const { signInWithGoogle, session } = useAuth();
+  const { signInWithGoogle, session, isLoading: authLoading } = useAuth();
   const location = useLocation();
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const from = (location.state as { from?: string } | null)?.from || '/profile';
+
+  if (authLoading) {
+    return <div className="container-page grid min-h-[50vh] place-items-center text-sm text-secondary-text">Checking your session…</div>;
+  }
 
   if (session) {
     return <Navigate to={from} replace />;
@@ -29,7 +33,7 @@ export default function LoginPage() {
     try {
       setLoading(true);
       setErrorMsg(null);
-      await signInWithGoogle();
+      await signInWithGoogle(from);
     } catch (error: any) {
       setErrorMsg(error?.message || 'Could not start Google sign-in. Please try again.');
     } finally {
