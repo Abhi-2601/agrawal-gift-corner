@@ -96,7 +96,7 @@ export default function Footer() {
               </span>
             </Link>
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/70">
-              Thoughtful, handcrafted gifts and personalized hampers for life’s most meaningful moments. Made with care in Mathura.
+              Thoughtful, handcrafted gifts and personalized hampers for life’s most meaningful moments. Made with care for life’s most meaningful moments.
             </p>
             <div className="mt-6 space-y-3 text-sm text-white/75">
               <p className="flex items-start gap-3"><MapPin size={17} className="mt-0.5 shrink-0 text-[#E9BFAE]" /> {contact.address}</p>
@@ -152,10 +152,10 @@ export default function Footer() {
               <a href={contact.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="grid h-9 w-9 place-items-center rounded-lg border border-white/15 text-white/75 transition-colors hover:border-[#E9BFAE] hover:text-white">
                 <Camera size={16} />
               </a>
-              <a href="https://wa.me/917579951781" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="grid h-9 w-9 place-items-center rounded-lg border border-white/15 text-white/75 transition-colors hover:border-[#E9BFAE] hover:text-white">
+              <a href={whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="grid h-9 w-9 place-items-center rounded-lg border border-white/15 text-white/75 transition-colors hover:border-[#E9BFAE] hover:text-white">
                 <MessageCircle size={16} />
               </a>
-              <a href="mailto:agrawalgiftcorner@gmail.com" aria-label="Email" className="grid h-9 w-9 place-items-center rounded-lg border border-white/15 text-white/75 transition-colors hover:border-[#E9BFAE] hover:text-white">
+              <a href={`mailto:${contact.email}`} aria-label="Email" className="grid h-9 w-9 place-items-center rounded-lg border border-white/15 text-white/75 transition-colors hover:border-[#E9BFAE] hover:text-white">
                 <Mail size={16} />
               </a>
             </div>
