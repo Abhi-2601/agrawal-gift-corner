@@ -15,26 +15,30 @@ GRANT SELECT ON TABLE
   public.coupon_products
 TO anon, authenticated;
 
--- Customer-owned records; RLS limits each user to their own rows.
--- Profiles contain private contact data. Split anonymous and authenticated access:
--- anonymous visitors can only read public display fields; customers can read/update
--- their own complete profile; admins retain access through the admin policy.
+-- Public reviewer display data is exposed through a safe view. The base
+-- profiles table remains private to the profile owner and allowlisted admins.
 DROP POLICY IF EXISTS "Public profiles are viewable by everyone" ON public.profiles;
 DROP POLICY IF EXISTS "Users can read own profile" ON public.profiles;
-CREATE POLICY "Public display profiles are viewable by everyone"
-  ON public.profiles FOR SELECT TO anon USING (true);
 CREATE POLICY "Users can read own profile"
   ON public.profiles FOR SELECT TO authenticated
   USING (auth.uid() = id OR public.is_admin());
 
 REVOKE ALL ON TABLE public.profiles FROM anon, authenticated;
-GRANT SELECT (id, full_name, avatar_url) ON TABLE public.profiles TO anon;
 GRANT SELECT (id, full_name, phone, avatar_url, created_at, updated_at)
   ON TABLE public.profiles TO authenticated;
 GRANT INSERT (id, full_name, phone, avatar_url, updated_at)
   ON TABLE public.profiles TO authenticated;
 GRANT UPDATE (full_name, phone, avatar_url, updated_at)
   ON TABLE public.profiles TO authenticated;
+
+CREATE OR REPLACE VIEW public.public_profile_display
+WITH (security_barrier = true)
+AS
+  SELECT id, full_name, avatar_url
+  FROM public.profiles;
+
+GRANT SELECT ON public.public_profile_display TO anon, authenticated;
+
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.addresses TO authenticated;
 GRANT SELECT, INSERT, DELETE ON TABLE public.wishlists TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON TABLE public.customer_carts TO authenticated;
@@ -54,6 +58,5 @@ GRANT INSERT, UPDATE, DELETE ON TABLE
   public.order_items
 TO authenticated;
 
--- Order status/payment updates are also covered by the order table grant above.
 GRANT INSERT ON TABLE public.newsletter_subscriptions TO anon, authenticated;
 GRANT SELECT ON TABLE public.newsletter_subscriptions TO authenticated;
