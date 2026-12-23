@@ -36,7 +36,15 @@ function loadImage(file: File): Promise<HTMLImageElement> {
 
 function canvasBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
   return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Your browser could not compress this image. Try another image or browser.')), 'image/webp', quality);
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        reject(new Error('Your browser could not compress this image. Try another image or browser.'));
+      } else if (blob.type !== 'image/webp') {
+        reject(new Error('This browser does not support WebP image export. Please use a modern browser.'));
+      } else {
+        resolve(blob);
+      }
+    }, 'image/webp', quality);
   });
 }
 
