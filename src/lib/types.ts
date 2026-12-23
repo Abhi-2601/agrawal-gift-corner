@@ -60,6 +60,9 @@ export interface Category {
   image_url?: string | null;
   description?: string | null;
   parentId?: string;
+  parent_id?: string | null;
+  show_in_navigation?: boolean;
+  sort_order?: number;
   order?: number;
   is_active?: boolean;
   created_at?: string;
