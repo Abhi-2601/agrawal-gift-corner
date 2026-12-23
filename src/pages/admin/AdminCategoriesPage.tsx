@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Pencil, Plus, RefreshCw, Search, Tag, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import ImageUpload from '../../components/admin/ImageUpload';
 import { AdminEmpty, AdminError, AdminLoading, AdminPageHeader, StatusBadge } from '../../components/admin/AdminUI';
 import { supabase } from '../../lib/supabase';
 import { getAdminCategories } from '../../services/productService';
@@ -17,6 +18,7 @@ export default function AdminCategoriesPage() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [name, setName] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
   const [isActive, setIsActive] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -33,9 +35,7 @@ export default function AdminCategoriesPage() {
     }
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(() => { void load(); }, [load]);
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -44,6 +44,7 @@ export default function AdminCategoriesPage() {
 
   const resetForm = () => {
     setName('');
+    setImageUrl('');
     setIsActive(true);
     setEditingId(null);
   };
@@ -53,18 +54,15 @@ export default function AdminCategoriesPage() {
     if (!name.trim()) return;
     setSaving(true);
     try {
+      const payload = { name: name.trim(), image_url: imageUrl || null, is_active: isActive };
       if (editingId) {
-        const { error: updateError } = await supabase
-          .from('categories')
-          .update({ name: name.trim(), is_active: isActive })
-          .eq('id', editingId);
+        const { error: updateError } = await supabase.from('categories').update(payload).eq('id', editingId);
         if (updateError) throw updateError;
         toast.success('Category updated');
       } else {
         const { error: insertError } = await supabase.from('categories').insert({
-          name: name.trim(),
+          ...payload,
           slug: slugify(name) || `category-${Date.now()}`,
-          is_active: isActive,
         });
         if (insertError) throw insertError;
         toast.success('Category created');
@@ -81,19 +79,19 @@ export default function AdminCategoriesPage() {
   const edit = (category: Category) => {
     setEditingId(category.id);
     setName(category.name);
+    setImageUrl(category.image_url || category.image || '');
     setIsActive(category.is_active !== false);
   };
 
   const toggle = async (category: Category) => {
-    const { error: updateError } = await supabase
-      .from('categories')
-      .update({ is_active: category.is_active === false })
-      .eq('id', category.id);
+    const { error: updateError } = await supabase.from('categories')
+      .update({ is_active: category.is_active === false }).eq('id', category.id);
     if (updateError) {
       toast.error(updateError.message);
       return;
     }
-    setCategories((current) => current.map((item) => item.id === category.id ? { ...item, is_active: category.is_active === false } : item));
+    setCategories((current) => current.map((item) => item.id === category.id
+      ? { ...item, is_active: category.is_active === false } : item));
   };
 
   const remove = async (category: Category) => {
@@ -110,16 +108,12 @@ export default function AdminCategoriesPage() {
   return (
     <div>
       <AdminPageHeader title="Categories" description="Organize your catalog into clear, browsable collections." />
-
-      {error ? (
-        <AdminError message={error} onRetry={() => void load()} />
-      ) : loading ? (
-        <AdminLoading label="Loading categories…" />
-      ) : (
+      {error ? <AdminError message={error} onRetry={() => void load()} /> : loading ? <AdminLoading label="Loading categories…" /> : (
         <div className="grid gap-4 xl:grid-cols-[340px_1fr]">
           <form onSubmit={save} className="admin-card h-fit p-5">
             <h2 className="font-playfair text-lg font-bold text-ink">{editingId ? 'Edit category' : 'New category'}</h2>
             <div className="mt-4 space-y-4">
+              <ImageUpload value={imageUrl} onChange={setImageUrl} bucket="banners" label="Category image (optional)" aspect="square" />
               <div>
                 <label htmlFor="category-name" className="admin-label">Category name *</label>
                 <input id="category-name" required value={name} onChange={(event) => setName(event.target.value)} className="admin-input" placeholder="e.g. Gift Hampers" />
@@ -134,7 +128,6 @@ export default function AdminCategoriesPage() {
               </div>
             </div>
           </form>
-
           <div className="admin-card overflow-hidden">
             <div className="flex flex-col gap-2 border-b border-subtle-border p-4 sm:flex-row sm:items-center">
               <div className="relative flex-1">
@@ -143,25 +136,27 @@ export default function AdminCategoriesPage() {
               </div>
               <button type="button" onClick={() => void load()} className="btn-secondary px-3 py-2 text-xs"><RefreshCw size={14} /> Refresh</button>
             </div>
-
             {categories.length === 0 ? (
               <AdminEmpty icon={Tag} title="No categories yet" description="Create a category to organize your products." />
             ) : filtered.length === 0 ? (
               <AdminEmpty title="No matching categories" description="Try a different search term." />
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[520px] text-left text-sm">
+                <table className="w-full min-w-[560px] text-left text-sm">
                   <thead className="bg-[#FBF8F5] text-[0.68rem] uppercase tracking-[0.08em] text-secondary-text">
                     <tr><th className="px-4 py-3 font-semibold">Category</th><th className="px-4 py-3 font-semibold">Slug</th><th className="px-4 py-3 font-semibold">Status</th><th className="px-4 py-3 text-right font-semibold">Actions</th></tr>
                   </thead>
                   <tbody>
                     {filtered.map((category) => (
                       <tr key={category.id} className="border-t border-subtle-border/70">
-                        <td className="px-4 py-3 font-semibold text-ink">{category.name}</td>
-                        <td className="px-4 py-3 font-mono text-xs text-secondary-text">{category.slug}</td>
                         <td className="px-4 py-3">
-                          <button type="button" onClick={() => void toggle(category)}><StatusBadge status={category.is_active === false ? 'hidden' : 'active'} /></button>
+                          <div className="flex items-center gap-3">
+                            <img src={category.image_url || category.image || ''} alt="" className="h-10 w-10 rounded-lg bg-sand object-cover" onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }} />
+                            <span className="font-semibold text-ink">{category.name}</span>
+                          </div>
                         </td>
+                        <td className="px-4 py-3 font-mono text-xs text-secondary-text">{category.slug}</td>
+                        <td className="px-4 py-3"><button type="button" onClick={() => void toggle(category)}><StatusBadge status={category.is_active === false ? 'hidden' : 'active'} /></button></td>
                         <td className="px-4 py-3">
                           <div className="flex justify-end gap-1.5">
                             <button type="button" onClick={() => edit(category)} className="grid h-8 w-8 place-items-center rounded-lg border border-subtle-border text-ink/60 hover:border-burgundy/30 hover:text-burgundy" aria-label={`Edit ${category.name}`}><Pencil size={14} /></button>
