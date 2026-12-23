@@ -21,7 +21,6 @@ export default function AdminCategoriesPage() {
   const [name, setName] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [isActive, setIsActive] = useState(true);
-  const [parentId, setParentId] = useState('');
   const [showInNavigation, setShowInNavigation] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -49,7 +48,6 @@ export default function AdminCategoriesPage() {
     setName('');
     setImageUrl('');
     setIsActive(true);
-    setParentId('');
     setShowInNavigation(true);
     setEditingId(null);
   };
@@ -59,8 +57,7 @@ export default function AdminCategoriesPage() {
     if (!name.trim()) return;
     setSaving(true);
     try {
-      if (editingId && parentId === editingId) { toast.error('A category cannot be its own parent.'); return; }
-      const payload = { name: name.trim(), image_url: imageUrl || null, is_active: isActive, parent_id: parentId || null, show_in_navigation: showInNavigation };
+      const payload = { name: name.trim(), image_url: imageUrl || null, is_active: isActive, show_in_navigation: showInNavigation };
       if (editingId) {
         const { error: updateError } = await supabase.from('categories').update(payload).eq('id', editingId);
         if (updateError) throw updateError;
@@ -87,7 +84,6 @@ export default function AdminCategoriesPage() {
     setName(category.name);
     setImageUrl(category.image_url || category.image || '');
     setIsActive(category.is_active !== false);
-    setParentId(category.parent_id || '');
     setShowInNavigation(category.show_in_navigation !== false);
   };
 
@@ -115,7 +111,7 @@ export default function AdminCategoriesPage() {
 
   return (
     <div>
-      <AdminPageHeader title="Categories" description="Organize your catalog into clear, browsable collections." />
+      <AdminPageHeader title="Categories" description="Create and manage the product categories shown across your storefront." />
       {error ? <AdminError message={error} onRetry={() => void load()} /> : loading ? <AdminLoading label="Loading categories…" /> : (
         <div className="grid gap-4 xl:grid-cols-[340px_1fr]">
           <form onSubmit={save} className="admin-card h-fit p-5">
@@ -126,7 +122,6 @@ export default function AdminCategoriesPage() {
                 <label htmlFor="category-name" className="admin-label">Category name *</label>
                 <input id="category-name" required value={name} onChange={(event) => setName(event.target.value)} className="admin-input" placeholder="e.g. Gift Hampers" />
               </div>
-              <div><label htmlFor="category-parent" className="admin-label">Parent category</label><select id="category-parent" value={parentId} onChange={(event) => setParentId(event.target.value)} className="admin-input"><option value="">Top-level category</option>{categories.filter((item) => item.id !== editingId && !item.parent_id).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select><p className="mt-1 text-[0.65rem] text-secondary-text">Choose a parent to make this a subcategory shown in its navigation dropdown.</p></div>
               <label className="flex items-center gap-2.5 text-sm font-medium text-ink"><input type="checkbox" checked={showInNavigation} onChange={(event) => setShowInNavigation(event.target.checked)} className="h-4 w-4 accent-burgundy" />Show in header navigation</label>
               <label className="flex items-center gap-2.5 text-sm font-medium text-ink">
                 <input type="checkbox" checked={isActive} onChange={(event) => setIsActive(event.target.checked)} className="h-4 w-4 accent-burgundy" />
@@ -152,9 +147,9 @@ export default function AdminCategoriesPage() {
               <AdminEmpty title="No matching categories" description="Try a different search term." />
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[680px] text-left text-sm">
+                <table className="w-full min-w-[560px] text-left text-sm">
                   <thead className="bg-[#FBF8F5] text-[0.68rem] uppercase tracking-[0.08em] text-secondary-text">
-                    <tr><th className="px-4 py-3 font-semibold">Category</th><th className="px-4 py-3 font-semibold">Parent</th><th className="px-4 py-3 font-semibold">Slug</th><th className="px-4 py-3 font-semibold">Status</th><th className="px-4 py-3 text-right font-semibold">Actions</th></tr>
+                    <tr><th className="px-4 py-3 font-semibold">Category</th><th className="px-4 py-3 font-semibold">Slug</th><th className="px-4 py-3 font-semibold">Status</th><th className="px-4 py-3 text-right font-semibold">Actions</th></tr>
                   </thead>
                   <tbody>
                     {filtered.map((category) => (
@@ -165,7 +160,7 @@ export default function AdminCategoriesPage() {
                             <span className="font-semibold text-ink">{category.name}</span>
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-xs text-secondary-text">{categories.find((item) => item.id === category.parent_id)?.name || '—'}</td><td className="px-4 py-3 font-mono text-xs text-secondary-text">{category.slug}</td>
+                        <td className="px-4 py-3 font-mono text-xs text-secondary-text">{category.slug}</td>
                         <td className="px-4 py-3"><button type="button" onClick={() => void toggle(category)}><StatusBadge status={category.is_active === false ? 'hidden' : 'active'} /></button></td>
                         <td className="px-4 py-3">
                           <div className="flex justify-end gap-1.5">
