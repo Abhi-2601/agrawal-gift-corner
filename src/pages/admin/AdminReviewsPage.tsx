@@ -21,7 +21,7 @@ export default function AdminReviewsPage() {
     try {
       const { data, error: loadError } = await supabase
         .from('reviews')
-        .select('*, profiles(full_name), products(name)')
+        .select('*, profiles:public_profile_display(full_name), products(name)')
         .order('created_at', { ascending: false });
       if (loadError) throw loadError;
       setReviews(data || []);

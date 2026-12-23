@@ -11,46 +11,102 @@ interface ImageUploadProps {
   aspect?: 'square' | 'wide' | 'banner' | 'logo' | 'collection';
 }
 
-export default function ImageUpload({
-  value,
-  onChange,
-  bucket,
-  label = 'Image',
-  aspect = 'wide',
-}: ImageUploadProps) {
+const MAX_INPUT_BYTES = 12 * 1024 * 1024;
+const MAX_OUTPUT_BYTES = 1.5 * 1024 * 1024;
+
+function imageDimensions(aspect: NonNullable<ImageUploadProps['aspect']>) {
+  switch (aspect) {
+    case 'banner': return { width: 1920, height: 900 };
+    case 'square': return { width: 1600, height: 1600 };
+    case 'logo': return { width: 1600, height: 600 };
+    case 'collection': return { width: 1600, height: 1000 };
+    default: return { width: 1600, height: 1200 };
+  }
+}
+
+function loadImage(file: File): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+    image.onerror = () => { URL.revokeObjectURL(url); reject(new Error('This image could not be decoded. Please use JPG, PNG or WebP.')); };
+    image.src = url;
+  });
+}
+
+function canvasBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        reject(new Error('Your browser could not compress this image. Try another image or browser.'));
+      } else if (blob.type !== 'image/webp') {
+        reject(new Error('This browser does not support WebP image export. Please use a modern browser.'));
+      } else {
+        resolve(blob);
+      }
+    }, 'image/webp', quality);
+  });
+}
+
+async function compressImage(file: File, aspect: NonNullable<ImageUploadProps['aspect']>): Promise<Blob> {
+  const image = await loadImage(file);
+  if (image.naturalWidth * image.naturalHeight > 40_000_000) {
+    throw new Error('Image dimensions are too large. Please resize it before uploading.');
+  }
+  const bounds = imageDimensions(aspect);
+  const scale = Math.min(1, bounds.width / image.naturalWidth, bounds.height / image.naturalHeight);
+  let width = Math.max(1, Math.round(image.naturalWidth * scale));
+  let height = Math.max(1, Math.round(image.naturalHeight * scale));
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Image compression is not supported in this browser.');
+
+  for (let attempt = 0; attempt < 7; attempt += 1) {
+    canvas.width = width;
+    canvas.height = height;
+    context.clearRect(0, 0, width, height);
+    context.drawImage(image, 0, 0, width, height);
+    const quality = [0.84, 0.80, 0.76, 0.72, 0.68, 0.65, 0.62][attempt];
+    const blob = await canvasBlob(canvas, quality);
+    if (blob.size <= MAX_OUTPUT_BYTES) return blob;
+    width = Math.max(1, Math.round(width * 0.88));
+    height = Math.max(1, Math.round(height * 0.88));
+  }
+  throw new Error('Image is still too large after compression. Please choose a smaller image.');
+}
+
+export default function ImageUpload({ value, onChange, bucket, label = 'Image', aspect = 'wide' }: ImageUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
-
   const aspectClass = aspect === 'square' ? 'aspect-square' : aspect === 'banner' ? 'aspect-[16/6]' : aspect === 'logo' ? 'aspect-[10/3]' : aspect === 'collection' ? 'aspect-[16/10]' : 'aspect-[4/3]';
   const imageFitClass = aspect === 'logo' ? 'object-contain p-3' : 'object-cover';
   const recommendation = aspect === 'square' ? 'Recommended: 1200 × 1200 px (1:1 square).' : aspect === 'banner' ? 'Recommended: 1920 × 720 px (wide 8:3 banner).' : aspect === 'logo' ? 'Recommended: 600 × 180 px (transparent PNG/WebP).' : aspect === 'collection' ? 'Recommended: 1200 × 750 px (16:10 landscape).' : 'Recommended: 1200 × 900 px (4:3 landscape).';
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      toast.error('Please choose an image file.');
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      toast.error('Please choose a JPG, PNG or WebP image.');
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Images must be 5 MB or smaller.');
+    if (file.size > MAX_INPUT_BYTES) {
+      toast.error('Choose an image smaller than 12 MB. It will be compressed automatically.');
       return;
     }
 
     setUploading(true);
     try {
-      const extension = file.name.split('.').pop()?.toLowerCase() || 'jpg';
-      const path = `${crypto.randomUUID()}.${extension}`;
-      const { error } = await supabase.storage.from(bucket).upload(path, file, {
-        cacheControl: '3600',
+      const compressed = await compressImage(file, aspect);
+      const path = `${crypto.randomUUID()}.webp`;
+      const { error } = await supabase.storage.from(bucket).upload(path, compressed, {
+        cacheControl: '31536000',
         upsert: false,
-        contentType: file.type,
+        contentType: 'image/webp',
       });
       if (error) throw error;
-
       const { data } = supabase.storage.from(bucket).getPublicUrl(path);
       if (!data.publicUrl) throw new Error('Upload succeeded but no public URL was returned.');
       onChange(data.publicUrl);
-      toast.success('Image uploaded');
+      toast.success(`Image optimized and uploaded (${Math.round(compressed.size / 1024)} KB).`);
     } catch (error: any) {
       toast.error(error?.message || 'Image upload failed. Check Storage bucket permissions.');
     } finally {
@@ -62,48 +118,25 @@ export default function ImageUpload({
   return (
     <div>
       <span className="admin-label">{label}</span>
-      <p className="mb-2 text-[0.65rem] leading-relaxed text-secondary-text">{recommendation} Suggested size only; other image dimensions are allowed.</p>
+      <p className="mb-2 text-[0.65rem] leading-relaxed text-secondary-text">{recommendation} Images are automatically resized and converted to WebP (max 1.5 MB) before upload.</p>
       <div className={`relative overflow-hidden rounded-xl border border-dashed border-subtle-border bg-[#FBF8F5] ${aspectClass}`}>
         {value ? (
           <>
             <img src={value} alt="Preview" className={`h-full w-full ${imageFitClass}`} />
             <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-ink/70 to-transparent p-2.5">
-              <button
-                type="button"
-                onClick={() => inputRef.current?.click()}
-                className="rounded-md bg-white/95 px-2.5 py-1.5 text-[0.68rem] font-semibold text-ink shadow-sm hover:bg-white"
-              >
-                Replace
-              </button>
-              <button
-                type="button"
-                onClick={() => onChange('')}
-                className="grid h-8 w-8 place-items-center rounded-md bg-white/95 text-red-700 shadow-sm hover:bg-white"
-                aria-label="Remove image"
-              >
-                <Trash2 size={14} />
-              </button>
+              <button type="button" onClick={() => inputRef.current?.click()} disabled={uploading} className="rounded-md bg-white/95 px-2.5 py-1.5 text-[0.68rem] font-semibold text-ink shadow-sm hover:bg-white disabled:opacity-50">Replace</button>
+              <button type="button" onClick={() => onChange('')} disabled={uploading} className="grid h-8 w-8 place-items-center rounded-md bg-white/95 text-red-700 shadow-sm hover:bg-white disabled:opacity-50" aria-label="Remove image"><Trash2 size={14} /></button>
             </div>
           </>
         ) : (
-          <button
-            type="button"
-            onClick={() => inputRef.current?.click()}
-            className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center text-secondary-text transition-colors hover:bg-blush/30"
-          >
+          <button type="button" onClick={() => inputRef.current?.click()} disabled={uploading} className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center text-secondary-text transition-colors hover:bg-blush/30 disabled:opacity-60">
             {uploading ? <Loader2 size={24} className="animate-spin text-burgundy" /> : <ImagePlus size={24} className="text-burgundy/70" />}
-            <span className="text-xs font-semibold">{uploading ? 'Uploading…' : 'Click to upload'}</span>
-            <span className="text-[0.65rem]">JPG, PNG or WebP · max 5 MB</span>
+            <span className="text-xs font-semibold">{uploading ? 'Compressing and uploading…' : 'Click to upload'}</span>
+            <span className="text-[0.65rem]">JPG, PNG or WebP · max source 12 MB</span>
           </button>
         )}
       </div>
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        className="sr-only"
-        onChange={(event) => void handleFile(event.target.files?.[0])}
-      />
+      <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(event) => void handleFile(event.target.files?.[0])} />
     </div>
   );
 }
