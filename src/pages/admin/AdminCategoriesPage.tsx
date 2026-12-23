@@ -4,6 +4,7 @@ import { Pencil, Plus, RefreshCw, Search, Tag, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import ImageUpload from '../../components/admin/ImageUpload';
 import { AdminEmpty, AdminError, AdminLoading, AdminPageHeader, StatusBadge } from '../../components/admin/AdminUI';
+import { getCategoryImage } from '../../lib/catalog';
 import { supabase } from '../../lib/supabase';
 import { getAdminCategories } from '../../services/productService';
 import type { Category } from '../../lib/types';
@@ -151,7 +152,7 @@ export default function AdminCategoriesPage() {
                       <tr key={category.id} className="border-t border-subtle-border/70">
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-3">
-                            <img src={category.image_url || category.image || ''} alt="" className="h-10 w-10 rounded-lg bg-sand object-cover" onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }} />
+                            <img src={getCategoryImage(category)} alt="" className="h-10 w-10 rounded-lg bg-sand object-cover" onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }} />
                             <span className="font-semibold text-ink">{category.name}</span>
                           </div>
                         </td>
