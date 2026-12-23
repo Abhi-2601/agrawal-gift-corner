@@ -121,7 +121,7 @@ export default function AdminCategoriesPage() {
           <form onSubmit={save} className="admin-card h-fit p-5">
             <h2 className="font-playfair text-lg font-bold text-ink">{editingId ? 'Edit category' : 'New category'}</h2>
             <div className="mt-4 space-y-4">
-              <ImageUpload value={imageUrl} onChange={setImageUrl} bucket="banners" label="Category image (optional)" aspect="square" />
+              <ImageUpload value={imageUrl} onChange={setImageUrl} bucket="banners" label="Category image (optional)" aspect="collection" />
               <div>
                 <label htmlFor="category-name" className="admin-label">Category name *</label>
                 <input id="category-name" required value={name} onChange={(event) => setName(event.target.value)} className="admin-input" placeholder="e.g. Gift Hampers" />
