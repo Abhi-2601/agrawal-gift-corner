@@ -19,6 +19,8 @@ import { useWishlist } from '../../hooks/useWishlist';
 import { NAV_ITEMS } from '../../lib/homeData';
 import type { NavItem } from '../../lib/homeData';
 import BrandLogo from './BrandLogo';
+import { getCategories } from '../../services/productService';
+import type { Category } from '../../lib/types';
 
 const navText = 'text-[0.8rem] font-semibold tracking-[0.01em]';
 
@@ -179,6 +181,13 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [storeCategories, setStoreCategories] = useState<Category[]>([]);
+  useEffect(() => { let active = true; getCategories().then((items) => { if (active) setStoreCategories(items); }).catch(() => {}); return () => { active = false; }; }, []);
+  const categoryNav: NavItem[] = storeCategories.filter((category) => !category.parent_id && category.show_in_navigation !== false).map((category) => {
+    const children = storeCategories.filter((child) => child.parent_id === category.id && child.show_in_navigation !== false);
+    return children.length ? { label: category.name, children: children.map((child) => ({ label: child.name, to: `/products?cat=${encodeURIComponent(child.name)}` })).concat([{ label: `All ${category.name}`, to: `/products?cat=${encodeURIComponent(category.name)}` }]) } : { label: category.name, to: `/products?cat=${encodeURIComponent(category.name)}` };
+  });
+  const navItems: NavItem[] = storeCategories.length ? [{ label: 'Home', to: '/' }, ...categoryNav, ...NAV_ITEMS.filter((item) => ['More'].includes(item.label))] : NAV_ITEMS;
   const accountRef = useRef<HTMLDivElement>(null);
   const cartCount = useCartStore((state) => state.getTotalItems());
   const user = useAuthStore((state) => state.user);
