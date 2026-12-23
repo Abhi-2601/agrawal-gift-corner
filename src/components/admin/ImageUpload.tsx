@@ -22,6 +22,7 @@ export default function ImageUpload({
   const [uploading, setUploading] = useState(false);
 
   const aspectClass = aspect === 'square' ? 'aspect-square' : aspect === 'banner' ? 'aspect-[16/6]' : 'aspect-[4/3]';
+  const recommendation = aspect === 'square' ? 'Recommended: 1200 × 1200 px (1:1 square).' : aspect === 'banner' ? 'Recommended: 1920 × 720 px (wide 8:3 banner).' : 'Recommended: 1200 × 900 px (4:3 landscape).';
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
@@ -60,6 +61,7 @@ export default function ImageUpload({
   return (
     <div>
       <span className="admin-label">{label}</span>
+      <p className="mb-2 text-[0.65rem] leading-relaxed text-secondary-text">{recommendation} Suggested size only; other image dimensions are allowed.</p>
       <div className={`relative overflow-hidden rounded-xl border border-dashed border-subtle-border bg-[#FBF8F5] ${aspectClass}`}>
         {value ? (
           <>
