@@ -25,6 +25,8 @@ function validItems(value: unknown): CartItem[] {
 function mergeCartItems(remoteItems: CartItem[], localItems: CartItem[]): CartItem[] {
   const merged = [...remoteItems];
   for (const local of localItems) {
+    // The same persisted line ID means this is the same cart line, not a second add.
+    if (merged.some((item) => item.id === local.id)) continue;
     const matchIndex = merged.findIndex((item) =>
       item.product.id === local.product.id &&
       (item.customization || '') === (local.customization || '')
