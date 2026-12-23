@@ -17,6 +17,7 @@ interface CartState {
   removeItem: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   updateCustomization: (id: string, customization: string) => void;
+  updateProduct: (id: string, product: Product) => void;
   clearCart: () => void;
   getTotalItems: () => number;
   getSubtotal: () => number;
@@ -112,6 +113,15 @@ export const useCartStore = create<CartState>()(
           ),
         }));
         if (requested > stock) toast.error(`Only ${stock} available in stock.`);
+      },
+
+      updateProduct: (id, product) => {
+        set((state) => ({
+          items: state.items.map((item) => item.id === id
+            ? { ...item, product, quantity: Math.min(item.quantity, Math.max(1, safeStock(product.stock))) }
+            : item
+          ),
+        }));
       },
 
       updateCustomization: (id, customization) => {
