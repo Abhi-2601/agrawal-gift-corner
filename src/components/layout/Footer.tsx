@@ -50,7 +50,7 @@ export default function Footer() {
     });
     return () => { active = false; };
   }, []);
-  const whatsappDigits = contact.whatsapp.replace(/\\D/g, '');
+  const whatsappDigits = contact.whatsapp.replace(/\D/g, '');
   const whatsappHref = whatsappDigits ? 'https://wa.me/' + whatsappDigits : '';
   const [status, setStatus] = useState<'idle' | 'saving' | 'done' | 'error'>('idle');
   const [statusMsg, setStatusMsg] = useState('');
