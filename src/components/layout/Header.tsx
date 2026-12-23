@@ -331,7 +331,7 @@ export default function Header() {
 
       <nav aria-label="Primary" className="hidden border-t border-subtle-border bg-[#FBF6F2] lg:block">
         <ul className="container-page flex items-center justify-between py-1.5">
-          {NAV_ITEMS.map((item) => (
+          {navItems.map((item) => (
             <DesktopNavItem key={item.label} item={item} pathname={location.pathname} search={location.search} />
           ))}
         </ul>
