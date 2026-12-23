@@ -17,6 +17,7 @@ interface Coupon {
   ends_at: string | null;
   is_active: boolean;
   created_at: string;
+  apply_to_all_products?: boolean;
 }
 
 const EMPTY_FORM = {
@@ -28,6 +29,7 @@ const EMPTY_FORM = {
   starts_at: '',
   ends_at: '',
   is_active: true,
+  apply_to_all_products: true,
 };
 
 function toLocalInput(value?: string | null) {
@@ -45,6 +47,8 @@ export default function AdminCouponsPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [products, setProducts] = useState<Array<{id:string;name:string}>>([]);
+  const [selectedProductIds, setSelectedProductIds] = useState<string[]>([]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -53,6 +57,9 @@ export default function AdminCouponsPage() {
       const { data, error: loadError } = await supabase.from('coupons').select('*').order('created_at', { ascending: false });
       if (loadError) throw loadError;
       setCoupons((data || []) as Coupon[]);
+      const { data: productRows, error: productError } = await supabase.from('products').select('id,name').order('name');
+      if (productError) throw productError;
+      setProducts(productRows || []);
     } catch (loadError: any) {
       setError(loadError?.message || 'Could not load coupons.');
     } finally {
@@ -72,6 +79,7 @@ export default function AdminCouponsPage() {
   const resetForm = () => {
     setForm(EMPTY_FORM);
     setEditingId(null);
+    setSelectedProductIds([]);
   };
 
   const save = async (event: FormEvent) => {
@@ -92,17 +100,27 @@ export default function AdminCouponsPage() {
         starts_at: form.starts_at ? new Date(form.starts_at).toISOString() : null,
         ends_at: form.ends_at ? new Date(form.ends_at).toISOString() : null,
         is_active: form.is_active,
+        apply_to_all_products: form.apply_to_all_products,
         updated_at: new Date().toISOString(),
       };
+      let couponId = editingId;
       if (editingId) {
         const { error: updateError } = await supabase.from('coupons').update(payload).eq('id', editingId);
         if (updateError) throw updateError;
-        toast.success('Coupon updated');
       } else {
-        const { error: insertError } = await supabase.from('coupons').insert(payload);
+        const { data: inserted, error: insertError } = await supabase.from('coupons').insert(payload).select('id').single();
         if (insertError) throw insertError;
-        toast.success('Coupon created');
+        couponId = inserted.id;
       }
+      if (couponId) {
+        const { error: clearError } = await supabase.from('coupon_products').delete().eq('coupon_id', couponId);
+        if (clearError) throw clearError;
+        if (!form.apply_to_all_products && selectedProductIds.length) {
+          const { error: scopeError } = await supabase.from('coupon_products').insert(selectedProductIds.map((product_id) => ({ coupon_id: couponId, product_id })));
+          if (scopeError) throw scopeError;
+        }
+      }
+      toast.success(editingId ? 'Coupon updated' : 'Coupon created');
       resetForm();
       await load();
     } catch (saveError: any) {
@@ -123,7 +141,10 @@ export default function AdminCouponsPage() {
       starts_at: toLocalInput(coupon.starts_at),
       ends_at: toLocalInput(coupon.ends_at),
       is_active: coupon.is_active,
+      apply_to_all_products: coupon.apply_to_all_products !== false,
     });
+    setSelectedProductIds([]);
+    void supabase.from('coupon_products').select('product_id').eq('coupon_id', coupon.id).then(({ data }) => setSelectedProductIds((data || []).map((row) => row.product_id)));
   };
 
   const toggle = async (coupon: Coupon) => {
@@ -199,6 +220,10 @@ export default function AdminCouponsPage() {
                   <label htmlFor="coupon-end" className="admin-label">Ends</label>
                   <input id="coupon-end" type="datetime-local" value={form.ends_at} onChange={(event) => setForm((current) => ({ ...current, ends_at: event.target.value }))} className="admin-input" />
                 </div>
+              </div>
+              <div className="rounded-lg border border-subtle-border bg-[#FBF8F5] p-3">
+                <label className="flex items-center gap-2.5 text-sm font-medium text-ink"><input type="checkbox" checked={form.apply_to_all_products} onChange={(event) => setForm((current) => ({ ...current, apply_to_all_products: event.target.checked }))} className="h-4 w-4 accent-burgundy" />Apply to all products</label>
+                {!form.apply_to_all_products && <div className="mt-3"><label className="admin-label" htmlFor="coupon-products">Eligible products</label><select id="coupon-products" multiple value={selectedProductIds} onChange={(event) => setSelectedProductIds(Array.from(event.target.selectedOptions, (option) => option.value))} className="admin-input min-h-32">{products.map((product) => <option key={product.id} value={product.id}>{product.name}</option>)}</select><p className="mt-1 text-[0.65rem] text-secondary-text">Use Ctrl / Cmd to select multiple products.</p></div>}
               </div>
               <label className="flex items-center gap-2.5 text-sm font-medium text-ink">
                 <input type="checkbox" checked={form.is_active} onChange={(event) => setForm((current) => ({ ...current, is_active: event.target.checked }))} className="h-4 w-4 accent-burgundy" />
