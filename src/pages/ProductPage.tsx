@@ -21,6 +21,7 @@ import WishlistButton from '../components/store/WishlistButton';
 import { useAuthStore } from '../hooks/useAuth';
 import { useCartStore } from '../hooks/useCartStore';
 import {
+  FALLBACK_PRODUCT_IMAGE,
   getDiscountPercent,
   getEffectivePrice,
   getProductImage,
@@ -198,7 +199,7 @@ export default function ProductPage() {
         <div className="mt-5 grid gap-8 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12">
           <div>
             <div className="relative overflow-hidden rounded-2xl border border-subtle-border bg-sand shadow-[0_1px_2px_rgba(43,26,23,0.04)]">
-              <img src={images[mainImage] || images[0]} alt={product.name} className="aspect-[4/3] w-full object-cover" />
+              <img src={images[mainImage] || images[0]} alt={product.name} className="aspect-[4/3] w-full object-cover" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = FALLBACK_PRODUCT_IMAGE; }} />
               {discount > 0 && (
                 <span className="absolute left-4 top-4 rounded-full bg-burgundy px-3 py-1.5 text-[0.68rem] font-bold uppercase tracking-wide text-white shadow-sm">
                   {discount}% off
@@ -219,7 +220,7 @@ export default function ProductPage() {
                     }`}
                     aria-label={`View image ${index + 1}`}
                   >
-                    <img src={image} alt="" className="h-full w-full object-cover" />
+                    <img src={image} alt="" className="h-full w-full object-cover" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = FALLBACK_PRODUCT_IMAGE; }} />
                   </button>
                 ))}
               </div>

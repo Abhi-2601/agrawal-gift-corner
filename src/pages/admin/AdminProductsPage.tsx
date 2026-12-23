@@ -4,7 +4,7 @@ import { Package, Pencil, Plus, RefreshCw, Search, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import ProductFormPanel from '../../components/admin/ProductFormPanel';
 import { AdminEmpty, AdminError, AdminLoading, AdminPageHeader, StatusBadge } from '../../components/admin/AdminUI';
-import { getProductImage } from '../../lib/catalog';
+import { FALLBACK_PRODUCT_IMAGE, getProductImage } from '../../lib/catalog';
 import { supabase } from '../../lib/supabase';
 import { formatCurrency } from '../../lib/utils';
 import { getAdminCategories, getAdminProducts } from '../../services/productService';
@@ -153,7 +153,7 @@ export default function AdminProductsPage() {
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-3">
                             <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-sand">
-                              <img src={getProductImage(product)} alt="" className="h-full w-full object-cover" />
+                              <img src={getProductImage(product)} alt="" className="h-full w-full object-cover" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = FALLBACK_PRODUCT_IMAGE; }} />
                             </div>
                             <div className="min-w-0">
                               <Link to={`/product/${product.id}`} target="_blank" rel="noreferrer" className="line-clamp-1 font-semibold text-ink hover:text-burgundy">{product.name}</Link>

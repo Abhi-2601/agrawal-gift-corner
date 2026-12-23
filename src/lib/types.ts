@@ -7,7 +7,6 @@ export interface ProductMedia {
   sort_order?: number;
 }
 
-/** Shape returned by the Supabase catalog queries. */
 export interface CatalogProduct {
   id: string;
   name: string;
@@ -33,7 +32,6 @@ export interface CatalogProduct {
   }>;
 }
 
-/** Normalized shape used by the persisted cart. */
 export interface Product {
   id: string;
   name: string;
@@ -122,7 +120,7 @@ export interface Banner {
   id: string;
   title: string | null;
   subtitle?: string | null;
-  image_url: string;
+  image_url: string | null;
   link_url?: string | null;
   position?: string;
   is_active?: boolean;

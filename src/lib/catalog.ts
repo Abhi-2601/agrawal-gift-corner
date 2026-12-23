@@ -1,7 +1,22 @@
 import heroImage from '../assets/home/hero.webp';
-import type { CatalogProduct, Product, ProductMedia } from './types';
+import bannerFallback from '../assets/home/banner-festive.webp';
+import catHampers from '../assets/home/cat-hampers.webp';
+import catFlowers from '../assets/home/cat-flowers.webp';
+import catPersonalized from '../assets/home/cat-personalized.webp';
+import type { CatalogProduct, Product, ProductMedia, Category } from './types';
 
 export const FALLBACK_PRODUCT_IMAGE = heroImage;
+export const FALLBACK_CATEGORY_IMAGE = heroImage;
+export const FALLBACK_BANNER_IMAGE = bannerFallback;
+
+export function getCategoryImage(category: Partial<Category> | null | undefined): string {
+  if (category?.image_url || category?.image) return category.image_url || category.image || FALLBACK_CATEGORY_IMAGE;
+  const name = (category?.name || '').toLowerCase();
+  if (name.includes('hamper')) return catHampers;
+  if (name.includes('flower')) return catFlowers;
+  if (name.includes('personal')) return catPersonalized;
+  return FALLBACK_CATEGORY_IMAGE;
+}
 
 export function getPrimaryMedia(product: Partial<CatalogProduct> | null | undefined): ProductMedia | undefined {
   const media = product?.product_media;

@@ -4,6 +4,7 @@ import { Image, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import ImageUpload from '../../components/admin/ImageUpload';
 import { AdminEmpty, AdminError, AdminLoading, AdminPageHeader, StatusBadge } from '../../components/admin/AdminUI';
+import { FALLBACK_BANNER_IMAGE } from '../../lib/catalog';
 import { supabase } from '../../lib/supabase';
 import { formatDate } from '../../lib/utils';
 import { getAdminBanners } from '../../services/productService';
@@ -46,9 +47,7 @@ export default function AdminBannersPage() {
     }
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(() => { void load(); }, [load]);
 
   const resetForm = () => {
     setForm(EMPTY_FORM);
@@ -57,8 +56,8 @@ export default function AdminBannersPage() {
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
-    if (!form.title.trim() || !form.image_url) {
-      toast.error('Add a title and image before saving.');
+    if (!form.title.trim()) {
+      toast.error('Add a banner title before saving.');
       return;
     }
     setSaving(true);
@@ -66,7 +65,7 @@ export default function AdminBannersPage() {
       const payload = {
         title: form.title.trim(),
         link_url: form.link_url.trim() || null,
-        image_url: form.image_url,
+        image_url: form.image_url || null,
         position: form.position,
         start_date: form.start_date ? new Date(form.start_date).toISOString() : null,
         end_date: form.end_date ? new Date(form.end_date).toISOString() : null,
@@ -95,7 +94,7 @@ export default function AdminBannersPage() {
     setForm({
       title: banner.title || '',
       link_url: banner.link_url || '',
-      image_url: banner.image_url,
+      image_url: banner.image_url || '',
       position: banner.position || 'home_top',
       start_date: toLocalInput(banner.start_date),
       end_date: toLocalInput(banner.end_date),
@@ -125,22 +124,13 @@ export default function AdminBannersPage() {
 
   return (
     <div>
-      <AdminPageHeader
-        title="Banners"
-        description="Manage the promotional banners shown on the storefront."
-        actions={<button type="button" onClick={() => void load()} className="btn-secondary text-xs"><RefreshCw size={14} /> Refresh</button>}
-      />
-
-      {error ? (
-        <AdminError message={error} onRetry={() => void load()} />
-      ) : loading ? (
-        <AdminLoading label="Loading banners…" />
-      ) : (
+      <AdminPageHeader title="Banners" description="Manage the promotional banners shown on the storefront." actions={<button type="button" onClick={() => void load()} className="btn-secondary text-xs"><RefreshCw size={14} /> Refresh</button>} />
+      {error ? <AdminError message={error} onRetry={() => void load()} /> : loading ? <AdminLoading label="Loading banners…" /> : (
         <div className="grid gap-4 xl:grid-cols-[360px_1fr]">
           <form onSubmit={save} className="admin-card h-fit p-5">
             <h2 className="font-playfair text-lg font-bold text-ink">{editingId ? 'Edit banner' : 'New banner'}</h2>
             <div className="mt-4 space-y-4">
-              <ImageUpload value={form.image_url} onChange={(url) => setForm((current) => ({ ...current, image_url: url }))} bucket="banners" label="Banner image *" aspect="banner" />
+              <ImageUpload value={form.image_url} onChange={(url) => setForm((current) => ({ ...current, image_url: url }))} bucket="banners" label="Banner image (optional)" aspect="banner" />
               <div>
                 <label htmlFor="banner-title" className="admin-label">Title *</label>
                 <input id="banner-title" required value={form.title} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} className="admin-input" placeholder="e.g. The festive edit" />
@@ -157,49 +147,28 @@ export default function AdminBannersPage() {
                 </select>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="banner-start" className="admin-label">Starts</label>
-                  <input id="banner-start" type="datetime-local" value={form.start_date} onChange={(event) => setForm((current) => ({ ...current, start_date: event.target.value }))} className="admin-input" />
-                </div>
-                <div>
-                  <label htmlFor="banner-end" className="admin-label">Ends</label>
-                  <input id="banner-end" type="datetime-local" value={form.end_date} onChange={(event) => setForm((current) => ({ ...current, end_date: event.target.value }))} className="admin-input" />
-                </div>
+                <div><label htmlFor="banner-start" className="admin-label">Starts</label><input id="banner-start" type="datetime-local" value={form.start_date} onChange={(event) => setForm((current) => ({ ...current, start_date: event.target.value }))} className="admin-input" /></div>
+                <div><label htmlFor="banner-end" className="admin-label">Ends</label><input id="banner-end" type="datetime-local" value={form.end_date} onChange={(event) => setForm((current) => ({ ...current, end_date: event.target.value }))} className="admin-input" /></div>
               </div>
-              <label className="flex items-center gap-2.5 text-sm font-medium text-ink">
-                <input type="checkbox" checked={form.is_active} onChange={(event) => setForm((current) => ({ ...current, is_active: event.target.checked }))} className="h-4 w-4 accent-burgundy" />
-                Active
-              </label>
+              <label className="flex items-center gap-2.5 text-sm font-medium text-ink"><input type="checkbox" checked={form.is_active} onChange={(event) => setForm((current) => ({ ...current, is_active: event.target.checked }))} className="h-4 w-4 accent-burgundy" /> Active</label>
               <div className="flex gap-2">
                 <button type="submit" disabled={saving} className="btn-primary flex-1 text-xs"><Plus size={14} /> {saving ? 'Saving…' : editingId ? 'Save changes' : 'Create banner'}</button>
                 {editingId && <button type="button" onClick={resetForm} className="btn-secondary text-xs">Cancel</button>}
               </div>
             </div>
           </form>
-
           <div>
-            {banners.length === 0 ? (
-              <AdminEmpty icon={Image} title="No banners yet" description="Create a promotional banner to feature on the homepage." />
-            ) : (
+            {banners.length === 0 ? <AdminEmpty icon={Image} title="No banners yet" description="Create a promotional banner to feature on the homepage." /> : (
               <div className="grid gap-4 sm:grid-cols-2">
                 {banners.map((banner) => (
                   <article key={banner.id} className="admin-card overflow-hidden">
                     <div className="aspect-[16/7] bg-sand">
-                      {banner.image_url ? <img src={banner.image_url} alt={banner.title || ''} className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-secondary-text"><Image size={24} /></div>}
+                      <img src={banner.image_url || FALLBACK_BANNER_IMAGE} alt={banner.title || ''} className="h-full w-full object-cover" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = FALLBACK_BANNER_IMAGE; }} />
                     </div>
                     <div className="p-4">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <h3 className="font-playfair text-lg font-bold text-ink">{banner.title || 'Untitled banner'}</h3>
-                          <p className="mt-0.5 text-[0.68rem] text-secondary-text">{banner.position?.replace(/_/g, ' ')}</p>
-                        </div>
-                        <StatusBadge status={banner.is_active === false ? 'hidden' : 'active'} />
-                      </div>
+                      <div className="flex items-start justify-between gap-2"><div><h3 className="font-playfair text-lg font-bold text-ink">{banner.title || 'Untitled banner'}</h3><p className="mt-0.5 text-[0.68rem] text-secondary-text">{banner.position?.replace(/_/g, ' ')}</p></div><StatusBadge status={banner.is_active === false ? 'hidden' : 'active'} /></div>
                       <p className="mt-2 line-clamp-1 text-xs text-secondary-text">{banner.link_url || 'No link'}</p>
-                      <div className="mt-2 flex flex-wrap gap-2 text-[0.65rem] text-secondary-text">
-                        {banner.start_date && <span>From {formatDate(banner.start_date)}</span>}
-                        {banner.end_date && <span>To {formatDate(banner.end_date)}</span>}
-                      </div>
+                      <div className="mt-2 flex flex-wrap gap-2 text-[0.65rem] text-secondary-text">{banner.start_date && <span>From {formatDate(banner.start_date)}</span>}{banner.end_date && <span>To {formatDate(banner.end_date)}</span>}</div>
                       <div className="mt-3 flex gap-1.5">
                         <button type="button" onClick={() => edit(banner)} className="btn-secondary flex-1 py-2 text-[0.68rem]"><Pencil size={13} /> Edit</button>
                         <button type="button" onClick={() => void toggle(banner)} className="btn-secondary px-3 py-2 text-[0.68rem]">{banner.is_active === false ? 'Show' : 'Hide'}</button>
