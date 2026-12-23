@@ -124,6 +124,9 @@ export interface Banner {
   id: string;
   title: string | null;
   subtitle?: string | null;
+  eyebrow?: string | null;
+  description?: string | null;
+  cta_label?: string | null;
   image_url: string | null;
   link_url?: string | null;
   position?: string;
