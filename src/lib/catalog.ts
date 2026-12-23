@@ -28,7 +28,7 @@ export function getProductImage(product: Partial<CatalogProduct> | null | undefi
   return getPrimaryMedia(product)?.media_url || FALLBACK_PRODUCT_IMAGE;
 }
 
-export function getEffectivePrice(product: Pick<CatalogProduct, 'price' | 'sale_price'>): number {
+export function getEffectivePrice(product: Pick<CatalogProduct, 'price'> & { sale_price?: number | null }): number {
   const price = Number(product.price) || 0;
   const salePrice = product.sale_price == null ? null : Number(product.sale_price);
   return salePrice != null && salePrice > 0 && salePrice < price ? salePrice : price;
