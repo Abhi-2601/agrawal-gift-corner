@@ -15,6 +15,7 @@ export interface CatalogProduct {
   sale_price: number | null;
   sku: string | null;
   stock: number;
+  instagram_url?: string | null;
   category_id: string | null;
   is_featured: boolean;
   is_active: boolean;
@@ -123,11 +124,15 @@ export interface Banner {
   id: string;
   title: string | null;
   subtitle?: string | null;
+  eyebrow?: string | null;
+  description?: string | null;
+  cta_label?: string | null;
   image_url: string | null;
   link_url?: string | null;
   position?: string;
   is_active?: boolean;
   start_date?: string | null;
   end_date?: string | null;
+  sort_order?: number;
   created_at?: string;
 }

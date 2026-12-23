@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Loader2, X } from 'lucide-react';
+import { ImagePlus, Loader2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { supabase } from '../../lib/supabase';
-import { getPrimaryMedia } from '../../lib/catalog';
 import type { CatalogProduct, Category } from '../../lib/types';
 import ImageUpload from './ImageUpload';
 
@@ -29,7 +28,8 @@ const EMPTY_FORM = {
 
 export default function ProductFormPanel({ open, product, categories, onClose, onSaved }: ProductFormPanelProps) {
   const [form, setForm] = useState(EMPTY_FORM);
-  const [imageUrl, setImageUrl] = useState('');
+  const [galleryImages, setGalleryImages] = useState<string[]>([]);
+  const [instagramUrl, setInstagramUrl] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [availableCoupons, setAvailableCoupons] = useState<Array<{id:string;code:string}>>([]);
@@ -52,11 +52,13 @@ export default function ProductFormPanel({ open, product, categories, onClose, o
         is_active: product.is_active !== false,
         is_featured: Boolean(product.is_featured),
       });
-      setImageUrl(getPrimaryMedia(product)?.media_url || '');
+      setGalleryImages((product.product_media || []).slice().sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0)).map((media) => media.media_url).filter(Boolean));
+      setInstagramUrl(product.instagram_url || '');
     } else {
       setSelectedCouponIds([]);
       setForm(EMPTY_FORM);
-      setImageUrl('');
+      setGalleryImages([]);
+      setInstagramUrl('');
     }
   }, [open, product]);
 
@@ -90,6 +92,15 @@ export default function ProductFormPanel({ open, product, categories, onClose, o
       setError('Stock must be zero or greater.');
       return;
     }
+    if (instagramUrl.trim()) {
+      try {
+        const parsed = new URL(instagramUrl.trim());
+        if (parsed.protocol !== 'https:' || !['instagram.com', 'www.instagram.com'].includes(parsed.hostname)) throw new Error();
+      } catch {
+        setError('Enter a valid Instagram post, reel, or profile URL.');
+        return;
+      }
+    }
 
     setSaving(true);
     try {
@@ -101,6 +112,7 @@ export default function ProductFormPanel({ open, product, categories, onClose, o
         stock,
         category_id: form.category_id || null,
         description: form.description.trim() || null,
+        instagram_url: instagramUrl.trim() || null,
         is_active: form.is_active,
         is_featured: form.is_featured,
       };
@@ -122,30 +134,21 @@ export default function ProductFormPanel({ open, product, categories, onClose, o
           const { error: couponError } = await supabase.from('coupon_products').insert(selectedCouponIds.map((coupon_id) => ({ coupon_id, product_id: productId })));
           if (couponError) throw couponError;
         }
-        const existing = getPrimaryMedia(product);
-        if (imageUrl) {
-          if (existing?.id) {
-            const { error: mediaError } = await supabase
-              .from('product_media')
-              .update({ media_url: imageUrl, media_type: 'image', is_primary: true })
-              .eq('id', existing.id);
-            if (mediaError) throw mediaError;
-          } else {
-            const { error: mediaError } = await supabase.from('product_media').insert({
-              product_id: productId,
-              media_url: imageUrl,
-              media_type: 'image',
-              is_primary: true,
-              sort_order: 0,
-            });
-            if (mediaError) throw mediaError;
-          }
-        } else if (existing?.id) {
-          const { error: mediaError } = await supabase
-            .from('product_media')
-            .delete()
-            .eq('id', existing.id);
-          if (mediaError) throw mediaError;
+        const mediaRows = galleryImages.filter(Boolean).map((media_url, index) => ({
+          product_id: productId,
+          media_url,
+          media_type: 'image',
+          is_primary: index === 0,
+          sort_order: index,
+        }));
+        if (mediaRows.length) {
+          const { error: insertMediaError } = await supabase.from('product_media').insert(mediaRows);
+          if (insertMediaError) throw insertMediaError;
+        }
+        const oldMediaIds = (product?.product_media || []).map((media) => media.id).filter(Boolean);
+        if (oldMediaIds.length) {
+          const { error: deleteMediaError } = await supabase.from('product_media').delete().in('id', oldMediaIds);
+          if (deleteMediaError) throw deleteMediaError;
         }
       }
 
@@ -186,7 +189,24 @@ export default function ProductFormPanel({ open, product, categories, onClose, o
               </div>
             )}
 
-            <ImageUpload value={imageUrl} onChange={setImageUrl} bucket="product-images" label="Product image" />
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <div><p className="admin-label mb-0">Product image gallery</p><p className="text-[0.65rem] text-secondary-text">Add up to 8 images. The first image is the main product photo.</p></div>
+                <button type="button" disabled={galleryImages.length >= 8} onClick={() => setGalleryImages((items) => [...items, ''])} className="btn-secondary shrink-0 text-xs"><ImagePlus size={14} /> Add image</button>
+              </div>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {galleryImages.map((url, index) => (
+                  <div key={index} className="relative">
+                    <ImageUpload value={url} onChange={(next) => setGalleryImages((items) => items.map((item, i) => i === index ? next : item))} bucket="product-images" label={index === 0 ? 'Main image' : `Gallery image ${index + 1}`} aspect="square" />
+                    <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+                      {index > 0 && <button type="button" onClick={() => setGalleryImages((items) => { const next = [...items]; const [chosen] = next.splice(index, 1); next.unshift(chosen); return next; })} className="text-xs font-semibold text-burgundy hover:underline">Make main image</button>}
+                      {galleryImages.length > 1 && <button type="button" onClick={() => setGalleryImages((items) => items.filter((_, i) => i !== index))} className="text-xs font-semibold text-red-700 hover:underline">Remove</button>}
+                    </div>
+                  </div>
+                ))}
+                {galleryImages.length === 0 && <div className="col-span-2 rounded-lg border border-dashed border-subtle-border p-4 text-xs text-secondary-text sm:col-span-3">No images yet. Add at least one product photo.</div>}
+              </div>
+            </div>
             {availableCoupons.length > 0 && <div><label htmlFor="product-coupons" className="admin-label">Coupons for this product</label><select id="product-coupons" multiple value={selectedCouponIds} onChange={(event) => setSelectedCouponIds(Array.from(event.target.selectedOptions, (option) => option.value))} className="admin-input min-h-24">{availableCoupons.map((coupon) => <option key={coupon.id} value={coupon.id}>{coupon.code}</option>)}</select><p className="mt-1 text-[0.65rem] text-secondary-text">Select product-specific coupons. Global coupons are managed from the Coupons section.</p></div>}
 
             <div>

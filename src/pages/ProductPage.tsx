@@ -93,7 +93,7 @@ export default function ProductPage() {
 
   const images = useMemo(() => {
     if (!product) return [];
-    const media = (product.product_media || []).map((item) => item.media_url).filter(Boolean);
+    const media = (product.product_media || []).slice().sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0)).map((item) => item.media_url).filter(Boolean);
     return media.length > 0 ? media : [getProductImage(product)];
   }, [product]);
 
@@ -241,6 +241,11 @@ export default function ProductPage() {
             </div>
 
             <p className="mt-4 text-sm leading-relaxed text-ink/65 sm:text-[0.95rem]">{product.description}</p>
+            {product.instagram_url && /^https?:\/\/(www\.)?instagram\.com\//i.test(product.instagram_url) && (
+              <a href={product.instagram_url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-lg border border-subtle-border bg-white px-4 py-2.5 text-sm font-semibold text-burgundy transition hover:bg-blush/40">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-[17px] w-[17px]"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg> View more photos & videos on Instagram
+              </a>
+            )}
 
             <div className="mt-5 flex flex-wrap items-baseline gap-3 border-y border-subtle-border py-4">
               <span className="font-playfair text-3xl font-bold text-burgundy">{formatCurrency(price)}</span>
