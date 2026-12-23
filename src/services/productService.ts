@@ -53,7 +53,7 @@ export async function getProductById(id: string) {
   assertConfigured();
   const { data, error } = await supabase
     .from('products')
-    .select('*, categories(name), product_media(*), reviews(*, profiles(full_name))')
+    .select('*, categories(name), product_media(*), reviews(*))'
     .eq('id', id)
     .eq('is_active', true)
     .single();
