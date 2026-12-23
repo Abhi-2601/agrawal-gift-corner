@@ -11,7 +11,7 @@ export default function CollectionCards() {
   useEffect(() => {
     let active = true;
     getCategories().then((items) => {
-      if (active) setCollections(items);
+      if (active) setCollections(items.filter((item) => !item.parent_id));
     }).catch(() => {
       if (active) setCollections([]);
     });
