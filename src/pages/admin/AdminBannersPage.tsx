@@ -15,6 +15,7 @@ const EMPTY_FORM = {
   link_url: '',
   image_url: '',
   position: 'home_top',
+  sort_order: '0',
   start_date: '',
   end_date: '',
   is_active: true,
@@ -74,6 +75,7 @@ export default function AdminBannersPage() {
         link_url: form.link_url.trim() || null,
         image_url: form.image_url || null,
         position: form.position,
+        sort_order: Number(form.sort_order) || 0,
         start_date: form.start_date ? new Date(form.start_date).toISOString() : null,
         end_date: form.end_date ? new Date(form.end_date).toISOString() : null,
         is_active: form.is_active,
@@ -103,6 +105,7 @@ export default function AdminBannersPage() {
       link_url: banner.link_url || '',
       image_url: banner.image_url || '',
       position: banner.position || 'home_top',
+      sort_order: String(banner.sort_order ?? 0),
       start_date: toLocalInput(banner.start_date),
       end_date: toLocalInput(banner.end_date),
       is_active: banner.is_active !== false,
@@ -183,6 +186,11 @@ export default function AdminBannersPage() {
                   <option value="home_top">Homepage top</option>
                   <option value="home_middle">Homepage middle</option>
                 </select>
+              </div>
+              <div>
+                <label htmlFor="banner-order" className="admin-label">Display order</label>
+                <input id="banner-order" type="number" min="0" step="1" value={form.sort_order} onChange={(event) => setForm((current) => ({ ...current, sort_order: event.target.value }))} className="admin-input" />
+                <p className="mt-1 text-[0.65rem] text-secondary-text">Lower numbers appear first in the slider.</p>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div><label htmlFor="banner-start" className="admin-label">Starts</label><input id="banner-start" type="datetime-local" value={form.start_date} onChange={(event) => setForm((current) => ({ ...current, start_date: event.target.value }))} className="admin-input" /></div>
