@@ -42,6 +42,9 @@ function canvasBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
 
 async function compressImage(file: File, aspect: NonNullable<ImageUploadProps['aspect']>): Promise<Blob> {
   const image = await loadImage(file);
+  if (image.naturalWidth * image.naturalHeight > 40_000_000) {
+    throw new Error('Image dimensions are too large. Please resize it before uploading.');
+  }
   const bounds = imageDimensions(aspect);
   const scale = Math.min(1, bounds.width / image.naturalWidth, bounds.height / image.naturalHeight);
   let width = Math.max(1, Math.round(image.naturalWidth * scale));
