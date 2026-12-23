@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Check, ShoppingBag, Sparkles } from 'lucide-react';
 import { useCartStore } from '../../hooks/useCartStore';
 import {
-  getDiscountPercent,
+  FALLBACK_PRODUCT_IMAGE,\n  getDiscountPercent,
   getEffectivePrice,
   getProductImage,
   productCategoryName,
