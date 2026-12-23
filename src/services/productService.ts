@@ -93,6 +93,7 @@ export async function getActiveBanners() {
     .from('banners')
     .select('*')
     .eq('is_active', true)
+    .order('sort_order', { ascending: true })
     .order('created_at', { ascending: false });
   if (error) throw toCatalogError(error, 'Banners');
   const now = Date.now();
