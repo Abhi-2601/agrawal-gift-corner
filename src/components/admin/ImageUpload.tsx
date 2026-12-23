@@ -8,7 +8,7 @@ interface ImageUploadProps {
   onChange: (url: string) => void;
   bucket: 'product-images' | 'banners';
   label?: string;
-  aspect?: 'square' | 'wide' | 'banner';
+  aspect?: 'square' | 'wide' | 'banner' | 'logo';
 }
 
 export default function ImageUpload({
@@ -21,8 +21,9 @@ export default function ImageUpload({
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
 
-  const aspectClass = aspect === 'square' ? 'aspect-square' : aspect === 'banner' ? 'aspect-[16/6]' : 'aspect-[4/3]';
-  const recommendation = aspect === 'square' ? 'Recommended: 1200 × 1200 px (1:1 square).' : aspect === 'banner' ? 'Recommended: 1920 × 720 px (wide 8:3 banner).' : 'Recommended: 1200 × 900 px (4:3 landscape).';
+  const aspectClass = aspect === 'square' ? 'aspect-square' : aspect === 'banner' ? 'aspect-[16/6]' : aspect === 'logo' ? 'aspect-[10/3]' : 'aspect-[4/3]';
+  const imageFitClass = aspect === 'logo' ? 'object-contain p-3' : 'object-cover';
+  const recommendation = aspect === 'square' ? 'Recommended: 1200 × 1200 px (1:1 square).' : aspect === 'banner' ? 'Recommended: 1920 × 720 px (wide 8:3 banner).' : aspect === 'logo' ? 'Recommended: 600 × 180 px (transparent PNG/WebP).' : 'Recommended: 1200 × 900 px (4:3 landscape).';
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
@@ -65,7 +66,7 @@ export default function ImageUpload({
       <div className={`relative overflow-hidden rounded-xl border border-dashed border-subtle-border bg-[#FBF8F5] ${aspectClass}`}>
         {value ? (
           <>
-            <img src={value} alt="Preview" className="h-full w-full object-cover" />
+            <img src={value} alt="Preview" className={`h-full w-full ${imageFitClass}`} />
             <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-ink/70 to-transparent p-2.5">
               <button
                 type="button"
