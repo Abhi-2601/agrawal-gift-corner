@@ -16,6 +16,7 @@ import { useCartStore } from '../hooks/useCartStore';
 import { useShippingSettings } from '../hooks/useShippingSettings';
 import { supabase } from '../lib/supabase';
 import { formatCurrency } from '../lib/utils';
+import { getEffectivePrice } from '../lib/catalog';
 
 export default function CheckoutPage() {
   const { items, clearCart } = useCartStore();
@@ -50,7 +51,7 @@ export default function CheckoutPage() {
     pincode: '',
   });
 
-  const subtotal = items.reduce((sum, item) => sum + (item.product.sale_price || item.product.price) * item.quantity, 0);
+  const subtotal = items.reduce((sum, item) => sum + getEffectivePrice(item.product) * item.quantity, 0);
   const shipping = subtotal >= threshold ? 0 : fee;
   const total = subtotal + shipping - (appliedCoupon?.discount || 0);
 
@@ -68,7 +69,7 @@ export default function CheckoutPage() {
       const { data: scopes, error: scopeError } = await supabase.from('coupon_products').select('product_id').eq('coupon_id', coupon.id);
       if (scopeError) { setCouponMessage('Could not verify coupon eligibility.'); return; }
       const ids = new Set((scopes || []).map((row) => row.product_id));
-      eligible = items.filter((item) => ids.has(item.product.id)).reduce((sum, item) => sum + (item.product.sale_price || item.product.price) * item.quantity, 0);
+      eligible = items.filter((item) => ids.has(item.product.id)).reduce((sum, item) => sum + getEffectivePrice(item.product) * item.quantity, 0);
       if (eligible <= 0) { setCouponMessage('This coupon does not apply to products in your bag.'); return; }
     }
     let discount = coupon.discount_type === 'percentage' ? eligible * Number(coupon.discount_value) / 100 : Math.min(Number(coupon.discount_value), eligible);
@@ -301,7 +302,7 @@ export default function CheckoutPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-xs font-semibold text-ink">{item.product.name}</p>
-                    <p className="mt-0.5 text-[0.68rem] text-secondary-text">Qty {item.quantity} × {formatCurrency(item.product.sale_price || item.product.price)}</p>
+                    <p className="mt-0.5 text-[0.68rem] text-secondary-text">Qty {item.quantity} × {formatCurrency(getEffectivePrice(item.product))}</p>
                     {item.customization && <p className="mt-0.5 line-clamp-1 text-[0.65rem] text-burgundy">Note: {item.customization}</p>}
                   </div>
                   <p className="text-xs font-semibold text-ink">{formatCurrency((item.product.sale_price || item.product.price) * item.quantity)}</p>
