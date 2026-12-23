@@ -305,7 +305,7 @@ export default function CheckoutPage() {
                     <p className="mt-0.5 text-[0.68rem] text-secondary-text">Qty {item.quantity} × {formatCurrency(getEffectivePrice(item.product))}</p>
                     {item.customization && <p className="mt-0.5 line-clamp-1 text-[0.65rem] text-burgundy">Note: {item.customization}</p>}
                   </div>
-                  <p className="text-xs font-semibold text-ink">{formatCurrency((item.product.sale_price || item.product.price) * item.quantity)}</p>
+                  <p className="text-xs font-semibold text-ink">{formatCurrency(getEffectivePrice(item.product) * item.quantity)}</p>
                 </div>
               ))}
             </div>
