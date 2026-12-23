@@ -1,13 +1,14 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { Product } from '../lib/types';
+import { getEffectivePrice } from '../lib/catalog';
 import toast from 'react-hot-toast';
 
 export interface CartItem {
   id: string;
   product: Product;
   quantity: number;
-  customization?: string; // Max 500 chars
+  customization?: string;
 }
 
 interface CartState {
@@ -19,7 +20,11 @@ interface CartState {
   clearCart: () => void;
   getTotalItems: () => number;
   getSubtotal: () => number;
+  getTotalSavings: () => number;
 }
+
+const safeStock = (stock: number) => Math.max(0, Math.floor(Number(stock) || 0));
+const safeQuantity = (quantity: number) => Math.max(1, Math.floor(Number(quantity) || 1));
 
 export const useCartStore = create<CartState>()(
   persist(
@@ -27,89 +32,138 @@ export const useCartStore = create<CartState>()(
       items: [],
 
       addItem: (product, quantity, customization) => {
-        if (customization && customization.length > 500) {
-          toast.error("Customization cannot exceed 500 characters");
+        const stock = safeStock(product.stock);
+        const requested = safeQuantity(quantity);
+        const note = customization?.trim() || undefined;
+
+        if (note && note.length > 500) {
+          toast.error('Personalization cannot exceed 500 characters.');
+          return;
+        }
+        if (stock < 1) {
+          toast.error('This product is currently out of stock.');
+          return;
+        }
+
+        const existing = get().items.find(
+          (item) => item.product.id === product.id && (item.customization || '') === (note || '')
+        );
+        const nextQuantity = Math.min(stock, (existing?.quantity || 0) + requested);
+
+        if (existing && existing.quantity >= stock) {
+          toast.error(`Only ${stock} available in stock.`);
           return;
         }
 
         set((state) => {
-          // Check if item already exists (same product AND same customization)
-          const existingItemIndex = state.items.findIndex(
-            (item) => item.product.id === product.id && item.customization === customization
+          const match = state.items.find((item) =>
+            item.product.id === product.id && (item.customization || '') === (note || '')
           );
-
-          if (existingItemIndex > -1) {
-            // Update quantity of existing item
-            const newItems = [...state.items];
-            newItems[existingItemIndex].quantity += quantity;
-            toast.success(`Updated quantity for ${product.name}`);
-            return { items: newItems };
+          if (match) {
+            return {
+              items: state.items.map((item) =>
+                item.id === match.id
+                  ? { ...item, product, quantity: nextQuantity }
+                  : item
+              ),
+            };
           }
-
-          // Add new item
-          toast.success(`Added ${product.name} to cart`);
           return {
-            items: [
-              ...state.items,
-              {
-                id: crypto.randomUUID(),
-                product,
-                quantity,
-                customization,
-              },
-            ],
+            items: [...state.items, {
+              id: crypto.randomUUID(),
+              product,
+              quantity: Math.min(stock, requested),
+              customization: note,
+            }],
           };
         });
+
+        if (requested + (existing?.quantity || 0) > stock) {
+          toast.success(`Added to cart. Quantity adjusted to available stock (${stock}).`);
+        } else {
+          toast.success(existing ? 'Cart quantity updated.' : 'Added to your cart.');
+        }
       },
 
       removeItem: (id) => {
-        set((state) => ({
-          items: state.items.filter((item) => item.id !== id),
-        }));
-        toast.success("Item removed from cart");
+        set((state) => ({ items: state.items.filter((item) => item.id !== id) }));
+        toast.success('Item removed from cart.');
       },
 
       updateQuantity: (id, quantity) => {
-        if (quantity < 1) return;
-
-        set((state) => ({
-          items: state.items.map((item) =>
-            item.id === id ? { ...item, quantity } : item
-          ),
-        }));
-      },
-
-      updateCustomization: (id, customization) => {
-        if (customization.length > 500) {
-          toast.error("Customization cannot exceed 500 characters");
+        const requested = Math.floor(Number(quantity));
+        if (!Number.isFinite(requested)) return;
+        if (requested < 1) {
+          get().removeItem(id);
           return;
         }
 
+        const item = get().items.find((entry) => entry.id === id);
+        if (!item) return;
+        const stock = safeStock(item.product.stock);
+        if (stock < 1) {
+          toast.error('This product is out of stock. Remove it to continue.');
+          return;
+        }
+        const next = Math.min(requested, stock);
+        set((state) => ({
+          items: state.items.map((entry) =>
+            entry.id === id ? { ...entry, quantity: next } : entry
+          ),
+        }));
+        if (requested > stock) toast.error(`Only ${stock} available in stock.`);
+      },
+
+      updateCustomization: (id, customization) => {
+        const note = customization.trim();
+        if (note.length > 500) {
+          toast.error('Personalization cannot exceed 500 characters.');
+          return;
+        }
         set((state) => ({
           items: state.items.map((item) =>
-            item.id === id ? { ...item, customization } : item
+            item.id === id ? { ...item, customization: note || undefined } : item
           ),
         }));
       },
 
       clearCart: () => set({ items: [] }),
 
-      getTotalItems: () => {
-        const { items } = get();
-        return items.reduce((total, item) => total + item.quantity, 0);
-      },
+      getTotalItems: () => get().items.reduce((total, item) => total + safeQuantity(item.quantity), 0),
 
-      getSubtotal: () => {
-        const { items } = get();
-        return items.reduce((total, item) => {
-          const price = item.product.sale_price || item.product.price;
-          return total + price * item.quantity;
-        }, 0);
-      },
+      getSubtotal: () => get().items.reduce(
+        (total, item) => total + getEffectivePrice(item.product) * safeQuantity(item.quantity),
+        0
+      ),
+
+      getTotalSavings: () => get().items.reduce((total, item) => {
+        const original = Math.max(0, Number(item.product.price) || 0);
+        return total + Math.max(0, original - getEffectivePrice(item.product)) * safeQuantity(item.quantity);
+      }, 0),
     }),
     {
       name: 'agrawal-gift-corner-cart',
       storage: createJSONStorage(() => localStorage),
+      version: 2,
+      // Sanitize old persisted carts so stale or malformed quantities cannot bypass UI limits.
+      merge: (persisted, current) => {
+        const saved = persisted as Partial<CartState> | undefined;
+        const items = Array.isArray(saved?.items)
+          ? saved.items.flatMap((item) => {
+              if (!item || !item.id || !item.product?.id) return [];
+              const stock = safeStock(item.product.stock);
+              if (stock < 1) return [];
+              return [{
+                ...item,
+                quantity: Math.min(stock, safeQuantity(item.quantity)),
+                customization: typeof item.customization === 'string'
+                  ? item.customization.slice(0, 500)
+                  : undefined,
+              }];
+            })
+          : [];
+        return { ...current, ...saved, items };
+      },
     }
   )
 );
