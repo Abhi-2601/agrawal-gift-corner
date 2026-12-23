@@ -107,8 +107,10 @@ export async function getActiveBanners() {
 export async function getAdminBanners() {
   assertConfigured();
   const { data, error } = await supabase
-    .from('banners')
+     .from('banners')
     .select('*')
+    .order('position', { ascending: true })
+    .order('sort_order', { ascending: true })
     .order('created_at', { ascending: false });
   if (error) throw toCatalogError(error, 'Banners');
   return (data || []) as Banner[];
