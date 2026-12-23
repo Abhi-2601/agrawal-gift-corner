@@ -162,10 +162,9 @@ export const useCartStore = create<CartState>()(
           ? saved.items.flatMap((item) => {
               if (!item || !item.id || !item.product?.id) return [];
               const stock = safeStock(item.product.stock);
-              if (stock < 1) return [];
               return [{
                 ...item,
-                quantity: Math.min(stock, safeQuantity(item.quantity)),
+                quantity: Math.min(stock > 0 ? stock : 1, safeQuantity(item.quantity)),
                 customization: typeof item.customization === 'string'
                   ? item.customization.slice(0, 500)
                   : undefined,
