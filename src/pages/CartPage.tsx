@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronRight, Minus, Plus, ShieldCheck, ShoppingBag, Trash2, Truck, X, Tag } from 'lucide-react';
+import { ArrowRight, ChevronRight, Minus, Plus, ShieldCheck, ShoppingBag, Truck, X, Tag } from 'lucide-react';
 import { useCartStore } from '../hooks/useCartStore';
 import { useShippingSettings } from '../hooks/useShippingSettings';
 import { getEffectivePrice } from '../lib/catalog';
