@@ -70,6 +70,7 @@ export async function getCategories() {
     .from('categories')
     .select('*')
     .eq('is_active', true)
+    .order('sort_order', { ascending: true })
     .order('name');
   if (error) throw toCatalogError(error, 'Categories');
   return (data || []) as Category[];
@@ -80,6 +81,7 @@ export async function getAdminCategories() {
   const { data, error } = await supabase
     .from('categories')
     .select('*')
+    .order('sort_order', { ascending: true })
     .order('name');
   if (error) throw toCatalogError(error, 'Categories');
   return (data || []) as Category[];
