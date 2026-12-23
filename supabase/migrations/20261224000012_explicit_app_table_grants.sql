@@ -17,6 +17,8 @@ TO anon, authenticated;
 
 -- Customer-owned records; RLS limits each user to their own rows.
 GRANT SELECT, INSERT, UPDATE ON TABLE public.profiles TO authenticated;
+-- Public review cards need author names/avatars only; do not expose phone numbers or other profile fields.
+GRANT SELECT (id, full_name, avatar_url) ON TABLE public.profiles TO anon;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.addresses TO authenticated;
 GRANT SELECT, INSERT, DELETE ON TABLE public.wishlists TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON TABLE public.customer_carts TO authenticated;
