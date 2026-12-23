@@ -198,7 +198,10 @@ export default function ProductFormPanel({ open, product, categories, onClose, o
                 {galleryImages.map((url, index) => (
                   <div key={index} className="relative">
                     <ImageUpload value={url} onChange={(next) => setGalleryImages((items) => items.map((item, i) => i === index ? next : item))} bucket="product-images" label={index === 0 ? 'Main image' : `Gallery image ${index + 1}`} aspect="square" />
-                    {galleryImages.length > 1 && <button type="button" onClick={() => setGalleryImages((items) => items.filter((_, i) => i !== index))} className="mt-1 text-xs font-semibold text-red-700 hover:underline">Remove this image</button>}
+                    <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+                      {index > 0 && <button type="button" onClick={() => setGalleryImages((items) => { const next = [...items]; const [chosen] = next.splice(index, 1); next.unshift(chosen); return next; })} className="text-xs font-semibold text-burgundy hover:underline">Make main image</button>}
+                      {galleryImages.length > 1 && <button type="button" onClick={() => setGalleryImages((items) => items.filter((_, i) => i !== index))} className="text-xs font-semibold text-red-700 hover:underline">Remove</button>}
+                    </div>
                   </div>
                 ))}
                 {galleryImages.length === 0 && <div className="col-span-2 rounded-lg border border-dashed border-subtle-border p-4 text-xs text-secondary-text sm:col-span-3">No images yet. Add at least one product photo.</div>}
