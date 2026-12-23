@@ -21,7 +21,8 @@ import WishlistButton from '../components/store/WishlistButton';
 import { useAuthStore } from '../hooks/useAuth';
 import { useCartStore } from '../hooks/useCartStore';
 import {
-  FALLBACK_PRODUCT_IMAGE,\n  getDiscountPercent,
+  FALLBACK_PRODUCT_IMAGE,
+  getDiscountPercent,
   getEffectivePrice,
   getProductImage,
   productCategoryName,
