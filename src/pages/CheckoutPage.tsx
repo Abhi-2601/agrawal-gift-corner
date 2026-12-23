@@ -36,6 +36,9 @@ export default function CheckoutPage() {
   }, []);
   const [orderId, setOrderId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [couponCode, setCouponCode] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discount: number } | null>(null);
+  const [couponMessage, setCouponMessage] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
     customerName: '',
@@ -49,7 +52,30 @@ export default function CheckoutPage() {
 
   const subtotal = items.reduce((sum, item) => sum + (item.product.sale_price || item.product.price) * item.quantity, 0);
   const shipping = subtotal >= threshold ? 0 : fee;
-  const total = subtotal + shipping;
+  const total = subtotal + shipping - (appliedCoupon?.discount || 0);
+
+  const applyCoupon = async () => {
+    setCouponMessage(''); setAppliedCoupon(null);
+    const code = couponCode.trim().toUpperCase();
+    if (!code) { setCouponMessage('Enter a coupon code.'); return; }
+    const { data: coupon, error: couponError } = await supabase.from('coupons').select('*').eq('code', code).eq('is_active', true).maybeSingle();
+    if (couponError || !coupon) { setCouponMessage('Coupon is invalid or inactive.'); return; }
+    const now = Date.now();
+    if ((coupon.starts_at && new Date(coupon.starts_at).getTime() > now) || (coupon.ends_at && new Date(coupon.ends_at).getTime() < now)) { setCouponMessage('This coupon is not currently valid.'); return; }
+    if (subtotal < Number(coupon.min_order_value || 0)) { setCouponMessage(`Minimum order value is ${formatCurrency(Number(coupon.min_order_value || 0))}.`); return; }
+    let eligible = subtotal;
+    if (coupon.apply_to_all_products === false) {
+      const { data: scopes, error: scopeError } = await supabase.from('coupon_products').select('product_id').eq('coupon_id', coupon.id);
+      if (scopeError) { setCouponMessage('Could not verify coupon eligibility.'); return; }
+      const ids = new Set((scopes || []).map((row) => row.product_id));
+      eligible = items.filter((item) => ids.has(item.product.id)).reduce((sum, item) => sum + (item.product.sale_price || item.product.price) * item.quantity, 0);
+      if (eligible <= 0) { setCouponMessage('This coupon does not apply to products in your bag.'); return; }
+    }
+    let discount = coupon.discount_type === 'percentage' ? eligible * Number(coupon.discount_value) / 100 : Math.min(Number(coupon.discount_value), eligible);
+    if (coupon.max_discount_amount != null) discount = Math.min(discount, Number(coupon.max_discount_amount));
+    discount = Math.min(discount, eligible);
+    setAppliedCoupon({ code, discount }); setCouponMessage(`Coupon applied. You save ${formatCurrency(discount)}.`);
+  };
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
@@ -94,6 +120,7 @@ export default function CheckoutPage() {
         p_discount: 0,
         p_total_amount: total,
         p_items: pItems,
+        p_coupon_code: appliedCoupon?.code || null,
       });
 
       if (rpcError) {
@@ -261,6 +288,11 @@ export default function CheckoutPage() {
 
           <aside className="h-fit rounded-2xl border border-subtle-border bg-white p-5 shadow-[0_1px_2px_rgba(43,26,23,0.04)] sm:p-6 lg:sticky lg:top-[8.5rem]">
             <h2 className="font-playfair text-xl font-bold text-ink">Your order</h2>
+            <div className="mt-3 rounded-lg border border-subtle-border bg-[#FBF8F5] p-3">
+              <label htmlFor="checkout-coupon" className="admin-label">Coupon code</label>
+              <div className="flex gap-2"><input id="checkout-coupon" value={couponCode} onChange={(event) => { setCouponCode(event.target.value.toUpperCase()); setAppliedCoupon(null); setCouponMessage(''); }} className="input-base min-w-0 flex-1 text-sm" placeholder="Enter code" /><button type="button" onClick={() => void applyCoupon()} className="btn-secondary shrink-0 px-3 text-xs">Apply</button></div>
+              {couponMessage && <p className={`mt-2 text-[0.68rem] ${appliedCoupon ? 'text-emerald-700' : 'text-red-700'}`}>{couponMessage}</p>}
+            </div>
             <div className="mt-4 max-h-72 space-y-3 overflow-y-auto pr-1">
               {items.map((item) => (
                 <div key={item.id} className="flex gap-3">
@@ -279,6 +311,7 @@ export default function CheckoutPage() {
 
             <div className="mt-4 space-y-2.5 border-t border-subtle-border pt-4 text-sm">
               <div className="flex justify-between text-secondary-text"><span>Subtotal</span><span className="font-medium text-ink">{formatCurrency(subtotal)}</span></div>
+              {appliedCoupon && <div className="flex justify-between text-emerald-700"><span>Coupon discount</span><span>−{formatCurrency(appliedCoupon.discount)}</span></div>}
               <div className="flex justify-between text-secondary-text">
                 <span>Delivery</span>
                 <span className="font-medium text-ink">{shipping === 0 ? <span className="text-emerald-700">Free</span> : formatCurrency(shipping)}</span>
