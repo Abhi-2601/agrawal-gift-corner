@@ -41,7 +41,7 @@ export default function HomePage() {
     ? {
         title: banner.title || 'The festive edit',
         description: 'Celebrate every occasion with our exclusive gifting range, thoughtfully curated and beautifully wrapped.',
-        image: banner.image_url,
+        image: banner.image_url || festiveBanner,
         to: banner.link_url || '/products?cat=Festive',
       }
     : {
