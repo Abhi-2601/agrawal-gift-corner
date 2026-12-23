@@ -68,6 +68,7 @@ export default function ProductPage() {
     setProduct(null);
     setRelated([]);
     setMainImage(0);
+    setQuantity(1);
     try {
       const data = await getProductById(id);
       if (!data) {
@@ -107,6 +108,10 @@ export default function ProductPage() {
 
   const handleAdd = () => {
     if (!product || Number(product.stock) <= 0) return;
+    if (quantity < 1 || quantity > Number(product.stock)) {
+      toast.error(`Only ${product.stock} available in stock.`);
+      return;
+    }
     addItem(toCartProduct(product), quantity, customization.trim() || undefined);
     setAdded(true);
     window.setTimeout(() => setAdded(false), 2200);
@@ -292,7 +297,7 @@ export default function ProductPage() {
                   <Minus size={14} />
                 </button>
                 <span className="text-sm font-semibold text-ink">{quantity}</span>
-                <button type="button" onClick={() => setQuantity((value) => value + 1)} className="grid h-9 w-9 place-items-center rounded-md text-ink hover:bg-blush/60" aria-label="Increase quantity">
+                <button type="button" onClick={() => setQuantity((value) => Math.min(Number(product.stock), value + 1))} disabled={quantity >= Number(product.stock)} className="grid h-9 w-9 place-items-center rounded-md text-ink hover:bg-blush/60 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Increase quantity">
                   <Plus size={14} />
                 </button>
               </div>
