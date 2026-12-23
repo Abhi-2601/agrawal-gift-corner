@@ -94,7 +94,7 @@ export default function ProductPage() {
 
   const images = useMemo(() => {
     if (!product) return [];
-    const media = (product.product_media || []).map((item) => item.media_url).filter(Boolean);
+    const media = (product.product_media || []).slice().sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0)).map((item) => item.media_url).filter(Boolean);
     return media.length > 0 ? media : [getProductImage(product)];
   }, [product]);
 
