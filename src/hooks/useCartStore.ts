@@ -18,6 +18,7 @@ interface CartState {
   updateQuantity: (id: string, quantity: number) => void;
   updateCustomization: (id: string, customization: string) => void;
   updateProduct: (id: string, product: Product) => void;
+  replaceItems: (items: CartItem[]) => void;
   clearCart: () => void;
   getTotalItems: () => number;
   getSubtotal: () => number;
@@ -136,6 +137,8 @@ export const useCartStore = create<CartState>()(
           ),
         }));
       },
+
+      replaceItems: (items) => set({ items }),
 
       clearCart: () => set({ items: [] }),
 
