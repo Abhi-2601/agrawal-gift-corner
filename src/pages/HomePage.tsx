@@ -10,7 +10,7 @@ import type { Banner, CatalogProduct } from '../lib/types';
 
 export default function HomePage() {
   const [products, setProducts] = useState<CatalogProduct[]>([]);
-  const [banner, setBanner] = useState<Banner | null>(null);
+  const [banners, setBanners] = useState<Banner[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -23,7 +23,7 @@ export default function HomePage() {
         getActiveBanners().catch(() => []),
       ]);
       setProducts(catalog);
-      setBanner(activeBanners[0] ?? null);
+      setBanners(activeBanners.filter((item) => item.position === 'home_middle' && item.image_url));
     } catch (loadError: any) {
       setProducts([]);
       setError(loadError?.message || 'The collection is temporarily unavailable.');
@@ -36,18 +36,18 @@ export default function HomePage() {
     void load();
   }, [load]);
 
-  const editorial = banner
+  const editorial = banners[0]
     ? {
-        title: banner.title || 'The festive edit',
+        title: banners[0].title || 'The festive edit',
         description: 'Celebrate every occasion with our exclusive gifting range, thoughtfully curated and beautifully wrapped.',
-        image: banner.image_url || festiveBanner,
-        to: banner.link_url || '/products?cat=Festive',
+        image: banners[0].image_url || festiveBanner,
+        to: banners[0].link_url || '/products',
       }
     : {
         title: 'The festive edit',
         description: 'Celebrate every occasion with our exclusive gifting range, thoughtfully curated and beautifully wrapped.',
         image: festiveBanner,
-        to: '/products?cat=Festive',
+        to: '/products',
       };
 
   return (
@@ -62,6 +62,7 @@ export default function HomePage() {
         image={editorial.image}
         to={editorial.to}
         cta="Shop festive gifts"
+        banners={banners}
       />
     </div>
   );
