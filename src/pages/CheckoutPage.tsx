@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -23,6 +23,17 @@ export default function CheckoutPage() {
   const authLoading = useAuthStore((state) => state.isLoading);
   const { fee, threshold } = useShippingSettings();
   const [submitted, setSubmitted] = useState(false);
+  const [paymentInfo, setPaymentInfo] = useState({ upi_id: '', payment_name: '', payment_qr_url: '' });
+  useEffect(() => {
+    let active = true;
+    supabase.from('website_settings').select('key,value').in('key', ['upi_id','payment_name','payment_qr_url']).then(({ data }) => {
+      if (!active || !data) return;
+      const values: Record<string, string> = {};
+      data.forEach((row) => { values[row.key] = String(row.value ?? ''); });
+      setPaymentInfo({ upi_id: values.upi_id || '', payment_name: values.payment_name || '', payment_qr_url: values.payment_qr_url || '' });
+    });
+    return () => { active = false; };
+  }, []);
   const [orderId, setOrderId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -115,6 +126,15 @@ export default function CheckoutPage() {
           <p className="mt-2 text-sm leading-relaxed text-secondary-text">
             Thank you for choosing Agrawal Gift Corner. Our team will contact you on WhatsApp to verify the personalization and share payment instructions.
           </p>
+          {(paymentInfo.upi_id || paymentInfo.payment_qr_url) && (
+            <div className="mt-6 rounded-xl border border-subtle-border bg-[#FBF6F2] p-4 text-left">
+              <h2 className="font-semibold text-ink">Pay via UPI</h2>
+              {paymentInfo.payment_name && <p className="mt-1 text-xs text-secondary-text">Payee: {paymentInfo.payment_name}</p>}
+              {paymentInfo.payment_qr_url && <img src={paymentInfo.payment_qr_url} alt="UPI payment QR code" className="mx-auto mt-3 h-48 w-48 rounded-lg bg-white object-contain p-2" />}
+              {paymentInfo.upi_id && <p className="mt-3 text-center text-sm font-semibold text-burgundy">UPI ID: {paymentInfo.upi_id}</p>}
+              <p className="mt-2 text-center text-[0.68rem] text-secondary-text">Please share your payment confirmation with our team. Orders are not marked paid automatically.</p>
+            </div>
+          )}
           {orderId && (
             <div className="mt-5 rounded-lg border border-subtle-border bg-[#FBF6F2] px-4 py-3 text-sm">
               <span className="text-secondary-text">Order reference</span>
