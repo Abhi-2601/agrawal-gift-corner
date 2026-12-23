@@ -11,6 +11,7 @@ import type { Banner, CatalogProduct } from '../lib/types';
 export default function HomePage() {
   const [products, setProducts] = useState<CatalogProduct[]>([]);
   const [banners, setBanners] = useState<Banner[]>([]);
+  const [middleInterval, setMiddleInterval] = useState(5);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,6 +35,13 @@ export default function HomePage() {
 
   useEffect(() => {
     void load();
+    let mounted = true;
+    void import('../lib/supabase').then(({ supabase }) => supabase.from('website_settings').select('value').eq('key', 'home_middle_banner_interval').maybeSingle()).then(({ data }) => {
+      if (!mounted || !data) return;
+      const seconds = Number(data.value);
+      if (Number.isFinite(seconds)) setMiddleInterval(Math.min(30, Math.max(2, seconds)));
+    });
+    return () => { mounted = false; };
   }, [load]);
 
   const editorial = banners[0]
@@ -63,6 +71,7 @@ export default function HomePage() {
         to={editorial.to}
         cta="Shop festive gifts"
         banners={banners}
+        intervalSeconds={middleInterval}
       />
     </div>
   );
