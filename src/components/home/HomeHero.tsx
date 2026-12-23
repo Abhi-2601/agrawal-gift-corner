@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Gift, ShieldCheck, Sparkles, Truck } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Gift, ShieldCheck, Sparkles, Truck } from 'lucide-react';
 import heroImage from '../../assets/home/hero.webp';
 import { supabase } from '../../lib/supabase';
+import { getActiveBanners } from '../../services/productService';
+import type { Banner } from '../../lib/types';
 
 const DEFAULT_HERO = {
   eyebrow: 'Premium gifting destination',
@@ -16,9 +18,12 @@ const DEFAULT_HERO = {
 
 export default function HomeHero() {
   const [content, setContent] = useState(DEFAULT_HERO);
+  const [heroBanners, setHeroBanners] = useState<Banner[]>([]);
+  const [activeBanner, setActiveBanner] = useState(0);
 
   useEffect(() => {
     let active = true;
+    void getActiveBanners().then((rows) => { if (active) setHeroBanners(rows.filter((banner) => banner.position === 'home_top' && banner.image_url)); }).catch(() => {});
     supabase
       .from('website_settings')
       .select('key,value')
@@ -42,6 +47,15 @@ export default function HomeHero() {
       });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (heroBanners.length < 2) return;
+    const timer = window.setInterval(() => setActiveBanner((current) => (current + 1) % heroBanners.length), 5000);
+    return () => window.clearInterval(timer);
+  }, [heroBanners.length]);
+
+  const selectedBanner = heroBanners[activeBanner];
+  const heroImageUrl = selectedBanner?.image_url || content.image || heroImage;
 
   return (
     <section className="relative overflow-hidden bg-[#F8EDE7]">
@@ -90,13 +104,24 @@ export default function HomeHero() {
         <div className="relative mx-auto w-full max-w-[34rem] lg:max-w-none">
           <div className="absolute -inset-3 rounded-[2.25rem] bg-white/40 blur-2xl" aria-hidden />
           <div className="relative overflow-hidden rounded-[2rem] border border-white/60 bg-[#F1D6CA] shadow-[0_22px_60px_rgba(74,13,21,0.16)]">
-            <img
-              src={content.image || heroImage}
-              alt="Featured Agrawal Gift Corner collection"
-              className="aspect-[5/4] w-full object-cover object-center sm:aspect-[6/5]"
-              fetchPriority="high"
-              onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = heroImage; }}
-            />
+            {selectedBanner?.link_url ? (
+              <Link to={selectedBanner.link_url} aria-label={selectedBanner.title || 'Explore featured banner'}>
+                <img src={heroImageUrl} alt={selectedBanner.title || 'Featured Agrawal Gift Corner collection'} className="aspect-[5/4] w-full object-cover object-center sm:aspect-[6/5]" fetchPriority="high" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = heroImage; }} />
+              </Link>
+            ) : (
+              <img src={heroImageUrl} alt={selectedBanner?.title || 'Featured Agrawal Gift Corner collection'} className="aspect-[5/4] w-full object-cover object-center sm:aspect-[6/5]" fetchPriority="high" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = heroImage; }} />
+            )}
+            {heroBanners.length > 1 && (
+              <>
+                <div className="absolute inset-x-3 top-1/2 z-10 flex -translate-y-1/2 justify-between">
+                  <button type="button" onClick={() => setActiveBanner((current) => (current - 1 + heroBanners.length) % heroBanners.length)} className="grid h-9 w-9 place-items-center rounded-full bg-white/90 text-ink shadow" aria-label="Previous banner"><ChevronLeft size={18} /></button>
+                  <button type="button" onClick={() => setActiveBanner((current) => (current + 1) % heroBanners.length)} className="grid h-9 w-9 place-items-center rounded-full bg-white/90 text-ink shadow" aria-label="Next banner"><ChevronRight size={18} /></button>
+                </div>
+                <div className="absolute bottom-20 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
+                  {heroBanners.map((banner, index) => <button key={banner.id} type="button" onClick={() => setActiveBanner(index)} aria-label={'Show banner ' + (index + 1)} className={'h-2 rounded-full transition-all ' + (activeBanner === index ? 'w-6 bg-white' : 'w-2 bg-white/60')} />)}
+                </div>
+              </>
+            )}
             <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#2B1715]/50 to-transparent" aria-hidden />
             <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3 rounded-xl border border-white/50 bg-white/90 px-4 py-3 shadow-lg backdrop-blur">
               <div>
