@@ -84,10 +84,13 @@ export const useAuth = () => {
     };
   }, [setSession, checkAdminStatus]);
 
-  const signInWithGoogle = async () => {
+  const signInWithGoogle = async (nextPath = '/profile') => {
     // Use the current deployment origin so Preview logins return to Preview,
     // while Production logins continue returning to the Production domain.
-    const redirectTo = `${window.location.origin}/auth/callback`;
+    const safeNextPath = nextPath.startsWith('/') && !nextPath.startsWith('//') ? nextPath : '/profile';
+    const redirectUrl = new URL('/auth/callback', window.location.origin);
+    redirectUrl.searchParams.set('next', safeNextPath);
+    const redirectTo = redirectUrl.toString();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
