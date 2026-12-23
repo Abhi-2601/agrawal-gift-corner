@@ -58,8 +58,8 @@ async function compressImage(file: File, aspect: NonNullable<ImageUploadProps['a
     const quality = [0.84, 0.80, 0.76, 0.72, 0.68, 0.65, 0.62][attempt];
     const blob = await canvasBlob(canvas, quality);
     if (blob.size <= MAX_OUTPUT_BYTES) return blob;
-    width = Math.max(640, Math.round(width * 0.88));
-    height = Math.max(360, Math.round(height * 0.88));
+    width = Math.max(1, Math.round(width * 0.88));
+    height = Math.max(1, Math.round(height * 0.88));
   }
   throw new Error('Image is still too large after compression. Please choose a smaller image.');
 }
