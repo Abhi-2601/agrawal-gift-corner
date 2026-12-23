@@ -11,6 +11,7 @@ const DEFAULTS = {
   shipping_fee: '50', shipping_threshold: '1000', whatsapp: '+91 75799 51781', delivery_note: '',
   brand_name: 'AGRAWAL', brand_subtitle: 'GIFT CORNER', brand_tagline: 'Make Every Moment Special',
   brand_logo_url: '', favicon_url: '', upi_id: '', payment_qr_url: '', payment_name: '',
+  store_address: 'Mathura, Uttar Pradesh, India', store_email: 'agrawalgiftcorner@gmail.com', instagram_url: 'https://www.instagram.com/agrawal_gift_corner/',
 };
 
 export default function AdminSettingsPage() {
@@ -42,6 +43,7 @@ export default function AdminSettingsPage() {
         brand_tagline: 'Store tagline', brand_logo_url: 'Store logo image URL', favicon_url: 'Browser favicon image URL',
         upi_id: 'UPI ID displayed to customers for manual payment', payment_qr_url: 'UPI QR code image URL',
         payment_name: 'UPI account display name',
+        store_address: 'Store address shown in the footer', store_email: 'Customer support email shown in the footer', instagram_url: 'Store Instagram profile URL',
       };
       for (const key of Object.keys(DEFAULTS) as Array<keyof typeof DEFAULTS>) {
         const value = ['shipping_fee', 'shipping_threshold'].includes(key) ? Number(form[key]) || 0 : form[key].trim();
@@ -95,10 +97,13 @@ export default function AdminSettingsPage() {
           </section>
 
           <section className="admin-card p-5">
-            <div className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-lg bg-[#FBEAEC] text-burgundy"><MessageCircle size={17} /></span><div><h2 className="font-playfair text-lg font-bold text-ink">Contact & delivery note</h2><p className="text-[0.68rem] text-secondary-text">Customer-facing contact details and order guidance.</p></div></div>
-            <div className="mt-4 space-y-4">
-              <div><label htmlFor="whatsapp" className="admin-label">WhatsApp / phone</label><input id="whatsapp" value={form.whatsapp} onChange={(e) => update('whatsapp', e.target.value)} className="admin-input" /></div>
-              <div><label htmlFor="delivery-note" className="admin-label">Delivery note</label><textarea id="delivery-note" rows={4} value={form.delivery_note} onChange={(e) => update('delivery_note', e.target.value)} className="admin-input resize-y" /></div>
+            <div className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-lg bg-[#FBEAEC] text-burgundy"><MessageCircle size={17} /></span><div><h2 className="font-playfair text-lg font-bold text-ink">Contact & delivery note</h2><p className="text-[0.68rem] text-secondary-text">These details appear in the storefront footer and contact links.</p></div></div>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div><label htmlFor="whatsapp" className="admin-label">WhatsApp number (with country code)</label><input id="whatsapp" value={form.whatsapp} onChange={(e) => update('whatsapp', e.target.value)} className="admin-input" placeholder="+91 98765 43210" /></div>
+              <div><label htmlFor="store-email" className="admin-label">Customer support email</label><input id="store-email" type="email" value={form.store_email} onChange={(e) => update('store_email', e.target.value)} className="admin-input" /></div>
+              <div className="sm:col-span-2"><label htmlFor="store-address" className="admin-label">Store address</label><textarea id="store-address" rows={2} value={form.store_address} onChange={(e) => update('store_address', e.target.value)} className="admin-input resize-y" /></div>
+              <div className="sm:col-span-2"><label htmlFor="instagram-url" className="admin-label">Instagram profile URL</label><input id="instagram-url" type="url" value={form.instagram_url} onChange={(e) => update('instagram_url', e.target.value)} className="admin-input" placeholder="https://www.instagram.com/your_store/" /></div>
+              <div className="sm:col-span-2"><label htmlFor="delivery-note" className="admin-label">Delivery note</label><textarea id="delivery-note" rows={4} value={form.delivery_note} onChange={(e) => update('delivery_note', e.target.value)} className="admin-input resize-y" /></div>
             </div>
           </section>
           <div className="flex justify-end"><button type="submit" disabled={saving} className="btn-primary"><Save size={15} /> {saving ? 'Saving…' : 'Save settings'}</button></div>
