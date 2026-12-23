@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronRight, Minus, Plus, ShieldCheck, ShoppingBag, Trash2, Truck, X, Tag } from 'lucide-react';
 import { useCartStore } from '../hooks/useCartStore';
 import { useShippingSettings } from '../hooks/useShippingSettings';
 import { getEffectivePrice } from '../lib/catalog';
 import { formatCurrency } from '../lib/utils';
+import { supabase } from '../lib/supabase';
+import { toCartProduct } from '../lib/catalog';
+import type { CatalogProduct } from '../lib/types';
 
 export default function CartPage() {
   const { items, updateQuantity, removeItem, clearCart, getSubtotal, getTotalItems, getTotalSavings } = useCartStore();
@@ -17,6 +20,22 @@ export default function CartPage() {
   const remaining = Math.max(0, threshold - subtotal);
   const progress = threshold > 0 ? Math.min(100, subtotal / threshold * 100) : 100;
   const count = getTotalItems();
+  const cartProductIds = items.map((item) => item.product.id).sort().join(',');
+  const canCheckout = items.every((item) => Number(item.product.stock) >= item.quantity && Number(item.product.stock) > 0);
+  useEffect(() => {
+    let active = true;
+    const ids = cartProductIds ? cartProductIds.split(',') : [];
+    if (!ids.length) return () => { active = false; };
+    supabase.from('products').select('*, product_media(*)').in('id', ids).then(({ data, error }) => {
+      if (!active || error) return;
+      const freshProducts = new Map((data || []).map((product) => [product.id, toCartProduct(product as unknown as CatalogProduct)]));
+      useCartStore.getState().items.forEach((item) => {
+        const freshProduct = freshProducts.get(item.product.id);
+        useCartStore.getState().updateProduct(item.id, freshProduct || { ...item.product, stock: 0 });
+      });
+    });
+    return () => { active = false; };
+  }, [cartProductIds]);
 
   if (!items.length) return (
     <div className="bg-ivory"><div className="container-page py-16 sm:py-24">
@@ -48,6 +67,7 @@ export default function CartPage() {
               <div className="flex items-center gap-2 text-xs"><span className="text-secondary-text">Remove all?</span><button type="button" onClick={() => { clearCart(); setConfirmClear(false); }} className="font-bold text-red-700">Yes</button><button type="button" onClick={() => setConfirmClear(false)} className="font-semibold text-ink">Cancel</button></div>}
           </div>
 
+          {!canCheckout && <div role="alert" className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">Some items are no longer available in the selected quantity. Update the quantity or remove unavailable items to continue.</div>}
           <div className="space-y-3">
             {items.map(item => {
               const price = getEffectivePrice(item.product);
@@ -105,14 +125,14 @@ export default function CartPage() {
               {savings > 0 && <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-emerald-700"><Tag size={13} /> You save {formatCurrency(savings)} on this order</p>}
             </div>
           </div>
-          <Link to="/checkout" className="btn-primary mt-5 hidden w-full py-3 lg:flex">Proceed to checkout <ArrowRight size={16} /></Link>
+          {canCheckout ? <Link to="/checkout" className="btn-primary mt-5 hidden w-full py-3 lg:flex">Proceed to checkout <ArrowRight size={16} /></Link> : <button type="button" disabled className="btn-primary mt-5 hidden w-full py-3 lg:flex">Resolve stock issues to continue</button>}
           <p className="mt-3 hidden items-center justify-center gap-1.5 text-[0.68rem] text-secondary-text lg:flex"><ShieldCheck size={13} /> Safe and secure checkout</p>
           <p className="mt-4 border-t border-subtle-border pt-3 text-[0.68rem] leading-relaxed text-secondary-text">Final stock and prices are verified again when you place your order. Coupon codes can be applied at checkout.</p>
         </aside>
       </div>
     </div>
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-subtle-border bg-white/95 p-3 shadow-[0_-4px_16px_rgba(43,26,23,0.08)] backdrop-blur lg:hidden safe-bottom">
-      <div className="container-page flex items-center justify-between gap-3"><div className="min-w-0"><p className="text-[0.65rem] text-secondary-text">Total amount</p><p className="font-playfair text-xl font-bold text-burgundy">{formatCurrency(total)}</p></div><Link to="/checkout" className="btn-primary min-w-[58%] py-3">Continue <ArrowRight size={16} /></Link></div>
+      <div className="container-page flex items-center justify-between gap-3"><div className="min-w-0"><p className="text-[0.65rem] text-secondary-text">Total amount</p><p className="font-playfair text-xl font-bold text-burgundy">{formatCurrency(total)}</p></div>{canCheckout ? <Link to="/checkout" className="btn-primary min-w-[58%] py-3">Continue <ArrowRight size={16} /></Link> : <button type="button" disabled className="btn-primary min-w-[58%] py-3">Update cart first</button>}</div>
     </div>
   </div>;
 }
