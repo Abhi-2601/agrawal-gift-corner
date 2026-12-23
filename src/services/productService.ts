@@ -53,7 +53,7 @@ export async function getProductById(id: string) {
   assertConfigured();
   const { data, error } = await supabase
     .from('products')
-    .select('*, categories(name), product_media(*), reviews(*)')
+    .select('*, categories(name), product_media(*), reviews(*, profiles:public_profile_display(full_name))')
     .eq('id', id)
     .eq('is_active', true)
     .single();
@@ -120,7 +120,7 @@ export async function getApprovedReviews(productId?: string) {
   assertConfigured();
   let query = supabase
     .from('reviews')
-    .select('*, profiles(full_name)')
+    .select('*, profiles:public_profile_display(full_name)')
     .eq('is_approved', true);
   if (productId) query = query.eq('product_id', productId);
   const { data, error } = await query;
