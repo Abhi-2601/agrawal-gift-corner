@@ -1,8 +1,21 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Gift, ShieldCheck, Sparkles, Truck } from 'lucide-react';
 import heroImage from '../../assets/home/hero.webp';
+import { supabase } from '../../lib/supabase';
 
 export default function HomeHero() {
+  const [content, setContent] = useState({ eyebrow: 'Premium gifting destination', title: 'Thoughtful gifts for', highlight: 'every occasion', description: '{content.description}', image: '', ctaLabel: 'Shop now', ctaUrl: '/products' });
+  useEffect(() => {
+    let active = true;
+    supabase.from('website_settings').select('key,value').in('key', ['hero_eyebrow','hero_title','hero_highlight','hero_description','hero_image_url','hero_cta_label','hero_cta_url']).then(({ data }) => {
+      if (!active || !data) return;
+      const values: Record<string, string> = {};
+      data.forEach((row) => { values[row.key] = String(row.value ?? ''); });
+      setContent({ eyebrow: values.hero_eyebrow || 'Premium gifting destination', title: values.hero_title || 'Thoughtful gifts for', highlight: values.hero_highlight || 'every occasion', description: values.hero_description || 'Discover curated hampers, fresh flowers, and personalized keepsakes — beautifully crafted to make your loved ones feel truly special.', image: values.hero_image_url || '', ctaLabel: values.hero_cta_label || 'Shop now', ctaUrl: values.hero_cta_url || '/products' });
+    });
+    return () => { active = false; };
+  }, []);
   return (
     <section className="relative overflow-hidden bg-[#F8EDE7]">
       <div className="absolute inset-y-0 right-0 hidden w-[45%] bg-[#F3DCD3] lg:block" aria-hidden />
@@ -13,8 +26,8 @@ export default function HomeHero() {
           </span>
 
           <h1 className="mt-5 font-playfair font-bold leading-[1.02] text-[#231614]">
-            Thoughtful gifts for
-            <span className="block italic text-burgundy">every occasion</span>
+            {content.title}
+            <span className="block italic text-burgundy">{content.highlight}</span>
           </h1>
 
           <p className="mt-4 max-w-[30rem] text-[0.95rem] leading-relaxed text-ink/70 sm:text-base">
