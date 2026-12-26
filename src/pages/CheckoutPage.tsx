@@ -17,6 +17,7 @@ import { useShippingSettings } from '../hooks/useShippingSettings';
 import { supabase } from '../lib/supabase';
 import { formatCurrency } from '../lib/utils';
 import { getEffectivePrice } from '../lib/catalog';
+import { getSavedDeliveryPincode, isValidDeliveryPincode, normalizeDeliveryPincode, saveDeliveryPincode } from '../lib/deliveryPincode';
 
 export default function CheckoutPage() {
   const { items, clearCart } = useCartStore();
@@ -48,7 +49,7 @@ export default function CheckoutPage() {
     address: '',
     city: '',
     state: '',
-    pincode: '',
+    pincode: getSavedDeliveryPincode(),
   });
 
   const subtotal = items.reduce((sum, item) => sum + getEffectivePrice(item.product) * item.quantity, 0);
@@ -79,7 +80,12 @@ export default function CheckoutPage() {
   };
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
+    const { name, value } = event.target;
+    const nextValue = name === 'pincode' ? normalizeDeliveryPincode(value) : value;
+    setForm((current) => ({ ...current, [name]: nextValue }));
+    if (name === 'pincode' && isValidDeliveryPincode(nextValue)) {
+      saveDeliveryPincode(nextValue);
+    }
   };
 
   const handleSubmit = async (event: FormEvent) => {
@@ -98,7 +104,12 @@ export default function CheckoutPage() {
       setError('Please complete all delivery fields.');
       return;
     }
+    if (!isValidDeliveryPincode(form.pincode.trim())) {
+      setError('Please enter a valid 6-digit delivery PIN code.');
+      return;
+    }
 
+    saveDeliveryPincode(form.pincode.trim());
     setSubmitting(true);
     try {
       const pItems = items.map((item) => ({
@@ -275,7 +286,7 @@ export default function CheckoutPage() {
                   </div>
                   <div>
                     <label htmlFor="pincode" className="label-base">Pincode *</label>
-                    <input id="pincode" name="pincode" required value={form.pincode} onChange={handleChange} className="input-base" placeholder="281403" autoComplete="postal-code" />
+                    <input id="pincode" name="pincode" type="text" inputMode="numeric" maxLength={6} pattern="[1-9][0-9]{5}" required value={form.pincode} onChange={handleChange} className="input-base" placeholder="6-digit PIN code" autoComplete="postal-code" />
                   </div>
                 </div>
               </div>
