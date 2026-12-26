@@ -234,7 +234,7 @@ export default function Header() {
   const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Account';
 
   return (
-    <header className="sticky top-0 z-50 border-b border-subtle-border bg-[#FFFCF8]/95 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-subtle-border bg-[#FFFCF8] lg:bg-[#FFFCF8]/95 lg:backdrop-blur">
       <div className="container-page">
         <div className="flex h-[68px] items-center gap-2 sm:gap-4 lg:gap-6">
           <button

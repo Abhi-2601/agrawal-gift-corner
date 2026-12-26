@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ChevronDown, Filter, RefreshCw, Search, SlidersHorizontal, X } from 'lucide-react';
 import ProductCard from '../components/store/ProductCard';
@@ -188,9 +188,11 @@ export default function ShopPage() {
     setSearchParams({}, { replace: true });
   };
 
+  const deferredSearch = useDeferredValue(search);
+
   const filtered = useMemo(() => {
     let result = [...products];
-    const term = search.trim().toLowerCase();
+    const term = deferredSearch.trim().toLowerCase();
     if (term) {
       result = result.filter((product) =>
         product.name.toLowerCase().includes(term) ||
@@ -216,7 +218,7 @@ export default function ShopPage() {
     if (sort === 'newest') result.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
     if (sort === 'featured') result.sort((a, b) => Number(b.is_featured) - Number(a.is_featured));
     return result;
-  }, [products, search, selectedCategory, minPrice, maxPrice, sort]);
+  }, [products, deferredSearch, selectedCategory, minPrice, maxPrice, sort]);
 
   const activeFilters = [
     selectedCategory !== 'All' ? selectedCategory : null,

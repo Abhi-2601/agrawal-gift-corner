@@ -20,7 +20,7 @@ export default function HomePage() {
     setError(null);
     try {
       const [catalog, activeBanners] = await Promise.all([
-        getProducts(),
+        getProducts({ limit: 5 }),
         getActiveBanners().catch(() => []),
       ]);
       setProducts(catalog);

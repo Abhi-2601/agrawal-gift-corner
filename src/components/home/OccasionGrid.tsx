@@ -39,6 +39,7 @@ export default function OccasionGrid() {
               src={getCategoryImage(category)}
               alt={category.name}
               loading="lazy"
+              decoding="async"
               onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = getCategoryImage({ name: '' }); }}
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
             />

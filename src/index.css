@@ -29,6 +29,8 @@
     font-size: 16px;
     color: var(--ink);
     background-color: var(--bg-ivory);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
@@ -210,5 +212,22 @@
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* Mobile interaction and form usability. Prevent iOS from zooming the page
+   when a customer focuses a small-text input. */
+button,
+a,
+select {
+  touch-action: manipulation;
+}
+
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px;
   }
 }

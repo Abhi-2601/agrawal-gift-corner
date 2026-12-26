@@ -24,7 +24,7 @@ function toCatalogError(error: any, resource: string): Error {
 
 const catalogSelect = '*, categories(name), product_media(*)';
 
-export async function getProducts(filters?: { category?: string; search?: string; featured?: boolean }) {
+export async function getProducts(filters?: { category?: string; search?: string; featured?: boolean; limit?: number }) {
   assertConfigured();
   let query = supabase
     .from('products')
@@ -34,6 +34,7 @@ export async function getProducts(filters?: { category?: string; search?: string
   if (filters?.category) query = query.eq('category_id', filters.category);
   if (filters?.featured) query = query.eq('is_featured', true);
   if (filters?.search) query = query.ilike('name', `%${filters.search}%`);
+  if (Number.isInteger(filters?.limit) && (filters?.limit ?? 0) > 0) query = query.limit(filters!.limit!);
   const { data, error } = await query;
   if (error) throw toCatalogError(error, 'Product catalog');
   return (data || []) as unknown as CatalogProduct[];
@@ -64,16 +65,25 @@ export async function getProductById(id: string) {
   return data as unknown as CatalogProduct;
 }
 
-export async function getCategories() {
+let categoriesRequest: Promise<Category[]> | null = null;
+
+export function getCategories(): Promise<Category[]> {
   assertConfigured();
-  const { data, error } = await supabase
-    .from('categories')
-    .select('*')
-    .eq('is_active', true)
-    .order('sort_order', { ascending: true })
-    .order('name');
-  if (error) throw toCatalogError(error, 'Categories');
-  return (data || []) as Category[];
+  if (!categoriesRequest) {
+    categoriesRequest = (async () => {
+      const { data, error } = await supabase
+        .from('categories')
+        .select('*')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true })
+        .order('name');
+      if (error) throw toCatalogError(error, 'Categories');
+      return (data || []) as Category[];
+    })().finally(() => {
+      categoriesRequest = null;
+    });
+  }
+  return categoriesRequest;
 }
 
 export async function getAdminCategories() {
@@ -87,21 +97,30 @@ export async function getAdminCategories() {
   return (data || []) as Category[];
 }
 
-export async function getActiveBanners() {
+let activeBannersRequest: Promise<Banner[]> | null = null;
+
+export function getActiveBanners(): Promise<Banner[]> {
   assertConfigured();
-  const { data, error } = await supabase
-    .from('banners')
-    .select('*')
-    .eq('is_active', true)
-    .order('sort_order', { ascending: true })
-    .order('created_at', { ascending: false });
-  if (error) throw toCatalogError(error, 'Banners');
-  const now = Date.now();
-  return ((data || []) as Banner[]).filter((banner) => {
-    if (banner.start_date && new Date(banner.start_date).getTime() > now) return false;
-    if (banner.end_date && new Date(banner.end_date).getTime() < now) return false;
-    return true;
-  });
+  if (!activeBannersRequest) {
+    activeBannersRequest = (async () => {
+      const { data, error } = await supabase
+        .from('banners')
+        .select('*')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false });
+      if (error) throw toCatalogError(error, 'Banners');
+      const now = Date.now();
+      return ((data || []) as Banner[]).filter((banner) => {
+        if (banner.start_date && new Date(banner.start_date).getTime() > now) return false;
+        if (banner.end_date && new Date(banner.end_date).getTime() < now) return false;
+        return true;
+      });
+    })().finally(() => {
+      activeBannersRequest = null;
+    });
+  }
+  return activeBannersRequest;
 }
 
 export async function getAdminBanners() {
