@@ -60,21 +60,22 @@ export default function AnnouncementBar({ message, linkText, linkHref }: Announc
     // Guests can add their delivery PIN manually without sharing device location.
     if (!user || getSavedDeliveryPincode()) return;
     let active = true;
-    supabase
-      .from('addresses')
-      .select('pincode')
-      .eq('profile_id', user.id)
-      .order('is_default', { ascending: false })
-      .limit(1)
-      .maybeSingle()
-      .then(({ data }) => {
+    void (async () => {
+      try {
+        const { data } = await supabase
+          .from('addresses')
+          .select('pincode')
+          .eq('profile_id', user.id)
+          .order('is_default', { ascending: false })
+          .limit(1)
+          .maybeSingle();
         if (!active || !data?.pincode) return;
         const savedPin = normalizeDeliveryPincode(String(data.pincode));
         if (isValidDeliveryPincode(savedPin)) saveDeliveryPincode(savedPin);
-      })
-      .catch(() => {
+      } catch {
         // A missing or unavailable saved address must not block the storefront.
-      });
+      }
+    })();
     return () => {
       active = false;
     };
