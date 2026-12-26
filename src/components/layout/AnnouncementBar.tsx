@@ -69,7 +69,7 @@ export default function AnnouncementBar({ message, linkText, linkHref }: Announc
           .order('is_default', { ascending: false })
           .limit(1)
           .maybeSingle();
-        if (!active || !data?.pincode) return;
+        if (!active || getSavedDeliveryPincode() || !data?.pincode) return;
         const savedPin = normalizeDeliveryPincode(String(data.pincode));
         if (isValidDeliveryPincode(savedPin)) saveDeliveryPincode(savedPin);
       } catch {
