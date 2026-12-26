@@ -2,7 +2,7 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import AuthBootstrap from './components/auth/AuthBootstrap';
-import AdminLayout from './components/admin/AdminLayout';
+const AdminLayout = lazy(() => import('./components/admin/AdminLayout'));
 import ScrollToTop from './components/layout/ScrollToTop';
 import StorefrontLayout from './components/layout/StorefrontLayout';
 
