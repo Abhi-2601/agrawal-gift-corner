@@ -35,8 +35,8 @@ export default function HomeHero() {
   return (
     <ResponsiveBannerCarousel
       slides={banners}
-      fallbackImage="/banners/starter-desktop.svg"
-      fallbackMobileImage="/banners/starter-mobile.svg"
+      fallbackImage="/banners/home-hero.webp"
+      fallbackMobileImage="/banners/home-hero.webp"
       fallbackAlt="Thoughtful gifts for every occasion"
       fallbackLink="/products"
       intervalSeconds={intervalSeconds}

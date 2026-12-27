@@ -2,11 +2,11 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import AuthBootstrap from './components/auth/AuthBootstrap';
+import HomePage from './pages/HomePage';
 const AdminLayout = lazy(() => import('./components/admin/AdminLayout'));
 import ScrollToTop from './components/layout/ScrollToTop';
 import StorefrontLayout from './components/layout/StorefrontLayout';
 
-const HomePage = lazy(() => import('./pages/HomePage'));
 const ShopPage = lazy(() => import('./pages/ShopPage'));
 const ProductPage = lazy(() => import('./pages/ProductPage'));
 const CartPage = lazy(() => import('./pages/CartPage'));
@@ -41,9 +41,8 @@ function PageBoundary({ children }: { children: ReactNode }) {
   return (
     <Suspense
       fallback={
-        <div role="status" aria-live="polite" className="container-page flex min-h-[40vh] items-center justify-center gap-3 py-16">
-          <span aria-hidden="true" className="h-5 w-5 animate-spin rounded-full border-2 border-burgundy/20 border-t-burgundy" />
-          <span className="text-sm font-medium text-secondary-text">Loading page…</span>
+        <div className="min-h-[40vh] bg-ivory" aria-busy="true">
+          <span role="status" className="sr-only">Loading page…</span>
         </div>
       }
     >
@@ -71,7 +70,7 @@ export default function App() {
 
       <Routes>
         <Route element={<StorefrontLayout />}>
-          <Route path="/" element={<PageBoundary><HomePage /></PageBoundary>} />
+          <Route path="/" element={<HomePage />} />
           <Route path="/products" element={<PageBoundary><ShopPage /></PageBoundary>} />
           <Route path="/product/:id" element={<PageBoundary><ProductPage /></PageBoundary>} />
           <Route path="/cart" element={<PageBoundary><CartPage /></PageBoundary>} />
