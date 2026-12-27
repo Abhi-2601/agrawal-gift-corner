@@ -95,16 +95,15 @@ export default function ResponsiveBannerCarousel({
 
       // Preload the remaining real slides after the first is already visible.
       const remaining = configuredSlides.filter((_, index) => index !== firstIndex);
-      const loadedRemaining = await Promise.all(
-        remaining.map(async (slide) => {
-          const source = sourceFor(slide);
-          return source && await preloadAndDecode(source) ? slide : null;
-        }),
-      );
-
-      if (!cancelled) {
-        setReadySlides([firstSlide, ...loadedRemaining.filter((slide): slide is Banner => slide !== null)]);
+      const loadedRemaining: Banner[] = [];
+      for (const remainingSlide of remaining) {
+        const source = sourceFor(remainingSlide);
+        if (source && await preloadAndDecode(source)) {
+          loadedRemaining.push(remainingSlide);
+        }
       }
+
+      if (!cancelled) setReadySlides([firstSlide, ...loadedRemaining]);
     };
 
     void prepare();
