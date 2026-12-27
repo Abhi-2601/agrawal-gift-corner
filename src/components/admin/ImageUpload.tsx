@@ -8,7 +8,7 @@ interface ImageUploadProps {
   onChange: (url: string) => void;
   bucket: 'product-images' | 'banners';
   label?: string;
-  aspect?: 'square' | 'wide' | 'banner' | 'logo' | 'collection';
+  aspect?: 'square' | 'wide' | 'banner' | 'banner-mobile' | 'logo' | 'collection';
 }
 
 const MAX_INPUT_BYTES = 12 * 1024 * 1024;
@@ -16,7 +16,8 @@ const MAX_OUTPUT_BYTES = 1.5 * 1024 * 1024;
 
 function imageDimensions(aspect: NonNullable<ImageUploadProps['aspect']>) {
   switch (aspect) {
-    case 'banner': return { width: 1920, height: 900 };
+    case 'banner': return { width: 1920, height: 600 };
+    case 'banner-mobile': return { width: 1080, height: 1350 };
     case 'square': return { width: 1600, height: 1600 };
     case 'logo': return { width: 1600, height: 600 };
     case 'collection': return { width: 1600, height: 1000 };
@@ -78,9 +79,9 @@ async function compressImage(file: File, aspect: NonNullable<ImageUploadProps['a
 export default function ImageUpload({ value, onChange, bucket, label = 'Image', aspect = 'wide' }: ImageUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
-  const aspectClass = aspect === 'square' ? 'aspect-square' : aspect === 'banner' ? 'aspect-[16/6]' : aspect === 'logo' ? 'aspect-[10/3]' : aspect === 'collection' ? 'aspect-[16/10]' : 'aspect-[4/3]';
+  const aspectClass = aspect === 'square' ? 'aspect-square' : aspect === 'banner' ? 'aspect-[16/5]' : aspect === 'banner-mobile' ? 'aspect-[4/5]' : aspect === 'logo' ? 'aspect-[10/3]' : aspect === 'collection' ? 'aspect-[16/10]' : 'aspect-[4/3]';
   const imageFitClass = aspect === 'logo' ? 'object-contain p-3' : 'object-cover';
-  const recommendation = aspect === 'square' ? 'Recommended: 1200 × 1200 px (1:1 square).' : aspect === 'banner' ? 'Recommended: 1920 × 720 px (wide 8:3 banner).' : aspect === 'logo' ? 'Recommended: 600 × 180 px (transparent PNG/WebP).' : aspect === 'collection' ? 'Recommended: 1200 × 750 px (16:10 landscape).' : 'Recommended: 1200 × 900 px (4:3 landscape).';
+  const recommendation = aspect === 'square' ? 'Recommended: 1200 × 1200 px (1:1 square).' : aspect === 'banner' ? 'Recommended: 1920 × 600 px (16:5 desktop banner).' : aspect === 'banner-mobile' ? 'Recommended: 1080 × 1350 px (4:5 mobile banner).' : aspect === 'logo' ? 'Recommended: 600 × 180 px (transparent PNG/WebP).' : aspect === 'collection' ? 'Recommended: 1200 × 750 px (16:10 landscape).' : 'Recommended: 1200 × 900 px (4:3 landscape).';
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
