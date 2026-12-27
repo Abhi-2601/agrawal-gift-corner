@@ -4,7 +4,6 @@ import EditorialBanner from '../components/home/EditorialBanner';
 import HomeHero from '../components/home/HomeHero';
 import HomeProductSection from '../components/home/HomeProductSection';
 import OccasionGrid from '../components/home/OccasionGrid';
-import festiveBanner from '../assets/home/banner-festive.webp';
 import { getActiveBanners, getProducts } from '../services/productService';
 import type { Banner, CatalogProduct } from '../lib/types';
 
@@ -57,19 +56,7 @@ export default function HomePage() {
     return () => { mounted = false; };
   }, [load]);
 
-  const editorial = banners[0]
-    ? {
-        title: banners[0].title || 'The festive edit',
-        description: 'Celebrate every occasion with our exclusive gifting range, thoughtfully curated and beautifully wrapped.',
-        image: banners[0].image_url || festiveBanner,
-        to: banners[0].link_url || '/products',
-      }
-    : {
-        title: 'The festive edit',
-        description: 'Celebrate every occasion with our exclusive gifting range, thoughtfully curated and beautifully wrapped.',
-        image: festiveBanner,
-        to: '/products',
-      };
+
 
   return (
     <div className="bg-ivory">
@@ -78,11 +65,6 @@ export default function HomePage() {
       <OccasionGrid />
       <HomeProductSection products={products} loading={loading} error={error} onRetry={() => void load()} />
       <EditorialBanner
-        title={editorial.title}
-        description={editorial.description}
-        image={editorial.image}
-        to={editorial.to}
-        cta="Shop festive gifts"
         banners={banners}
         isLoading={bannersLoading}
         intervalSeconds={middleInterval}
