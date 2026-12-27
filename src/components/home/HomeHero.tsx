@@ -6,6 +6,7 @@ import ResponsiveBannerCarousel from './ResponsiveBannerCarousel';
 
 export default function HomeHero() {
   const [banners, setBanners] = useState<Banner[]>([]);
+  const [bannersLoading, setBannersLoading] = useState(true);
   const [intervalSeconds, setIntervalSeconds] = useState(5);
 
   useEffect(() => {
@@ -14,7 +15,13 @@ export default function HomeHero() {
       .then((rows) => {
         if (mounted) setBanners(rows.filter((banner) => banner.position === 'home_top' && banner.image_url));
       })
-      .catch((error) => console.error('Could not load homepage top banners:', error));
+      .catch((error) => {
+        console.error('Could not load homepage top banners:', error);
+        if (mounted) setBanners([]);
+      })
+      .finally(() => {
+        if (mounted) setBannersLoading(false);
+      });
 
     void supabase
       .from('website_settings')
@@ -35,10 +42,7 @@ export default function HomeHero() {
   return (
     <ResponsiveBannerCarousel
       slides={banners}
-      fallbackImage="/banners/home-hero.webp"
-      fallbackMobileImage="/banners/home-hero.webp"
-      fallbackAlt="Thoughtful gifts for every occasion"
-      fallbackLink="/products"
+      isLoading={bannersLoading}
       intervalSeconds={intervalSeconds}
       label="Featured gift collections"
       priority
