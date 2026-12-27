@@ -46,7 +46,7 @@ function Stars({ rating, size = 14 }: { rating: number; size?: number }) {
 
 function showcaseLinkLabel(url: string, index: number): string {
   try {
-    const host = new URL(url).hostname.toLowerCase().replace(/^www\\./, '');
+    const host = new URL(url).hostname.toLowerCase().replace(/^www[.]/, '');
     if (host.endsWith('instagram.com')) return `Instagram link ${index + 1}`;
     if (host === 'youtu.be' || host.endsWith('youtube.com')) return `Watch video ${index + 1}`;
     if (host.endsWith('tiktok.com')) return `Watch on TikTok ${index + 1}`;
