@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="600" viewBox="0 0 1920 600" role="img" aria-labelledby="title desc">
+<title id="title">Corporate and business gifting</title><desc id="desc">Premium corporate gift boxes, notebook, flask and flowers in warm cream and burgundy tones.</desc>
+<defs>
+<linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fcf8f0"/><stop offset=".55" stop-color="#eee1d4"/><stop offset="1" stop-color="#dfc6b6"/></linearGradient>
+<linearGradient id="w" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a72d43"/><stop offset=".55" stop-color="#711426"/><stop offset="1" stop-color="#4e101e"/></linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f7e8c7"/><stop offset=".5" stop-color="#c29a5b"/><stop offset="1" stop-color="#927043"/></linearGradient>
+<linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8f0e6"/><stop offset="1" stop-color="#d9c5ae"/></linearGradient>
+<filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="15"/><feOffset dy="12"/><feComponentTransfer><feFuncA type="linear" slope=".2"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1920" height="600" fill="url(#b)"/><circle cx="1480" cy="280" r="430" fill="#fff" opacity=".28"/>
+<path d="M0 510c360-80 510 70 820 16s690-36 1100 8v66H0Z" fill="#d4bca8" opacity=".65"/>
+<g transform="translate(140 150)">
+<text x="0" y="0" fill="#9b765a" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="5">AGRAWAL GIFT CORNER</text><path d="M0 26h340" stroke="#c29b68" stroke-width="2"/>
+<text x="0" y="112" fill="#4d1821" font-family="Georgia,serif" font-size="68" font-weight="700">Corporate gifting,</text>
+<text x="0" y="192" fill="#4d1821" font-family="Georgia,serif" font-size="68" font-weight="700">beautifully considered.</text>
+<text x="2" y="246" fill="#71574a" font-family="Arial,sans-serif" font-size="24" letter-spacing="1">Thoughtful gifts for teams, clients and celebrations.</text>
+<rect y="300" width="285" height="58" rx="29" fill="url(#w)"/><text x="142" y="337" fill="#fffaf4" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="2">DISCOVER CORPORATE</text>
+</g>
+<g filter="url(#shadow)" transform="translate(1020 115)">
+<rect x="120" y="270" width="330" height="190" rx="16" fill="url(#w)"/><rect x="98" y="245" width="374" height="48" rx="12" fill="#5a1422"/><path d="M277 246v214h48V246Z" fill="url(#g)"/><path d="M300 248c-106-86-140-19-65 5 30 9 52 1 65-5Zm18 0c106-86 140-19 65 5-30 9-52 1-65-5Z" fill="#f5e5c4" stroke="#b28a4e" stroke-width="4"/>
+<rect x="500" y="315" width="245" height="145" rx="12" fill="url(#s)"/><rect x="485" y="292" width="275" height="38" rx="8" fill="#c9ad8f"/><path d="M604 293v167h28V293Z" fill="url(#w)"/>
+<rect x="790" y="338" width="90" height="122" rx="18" fill="#252a2c"/><rect x="807" y="310" width="56" height="37" rx="9" fill="#252a2c"/><path d="M834 310v-27" stroke="url(#g)" stroke-width="8" stroke-linecap="round"/>
+<rect x="910" y="350" width="150" height="110" rx="8" fill="#f7f0e6"/><path d="M985 350v110" stroke="#a01d35" stroke-width="10"/><path d="M910 390h150" stroke="#a01d35" stroke-width="10"/>
+<g transform="translate(690 50)" fill="none" stroke="#718a63" stroke-width="5" stroke-linecap="round"><path d="M0 210c-6-88-22-135-65-193m73 190c32-71 61-112 110-144m-116 140c-61-54-99-67-150-64"/></g>
+<g transform="translate(625 80)"><circle r="36" fill="#c64e64"/><circle cx="-11" cy="-6" r="15" fill="#e997a5"/><circle cx="12" cy="-6" r="15" fill="#f3bbc0"/><circle cy="13" r="15" fill="#a8243b"/><circle r="6" fill="#d9a75f"/></g>
+<g transform="translate(700 55)"><circle r="30" fill="#d47b86"/><circle cx="-9" cy="-5" r="13" fill="#f3c2c3"/><circle cx="10" cy="-5" r="13" fill="#f4c4c4"/><circle cy="10" r="12" fill="#bf5268"/></g>
+</g>
+<g fill="#fff" opacity=".75"><circle cx="920" cy="72" r="5"/><circle cx="1000" cy="130" r="3"/><circle cx="1810" cy="90" r="5"/><circle cx="1800" cy="520" r="4"/></g>
+</svg>
