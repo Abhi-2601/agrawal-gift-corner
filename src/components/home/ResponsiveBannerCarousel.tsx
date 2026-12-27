@@ -1,0 +1,129 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import type { Banner } from '../../lib/types';
+
+interface ResponsiveBannerCarouselProps {
+  slides: Banner[];
+  fallbackImage: string;
+  fallbackAlt: string;
+  fallbackLink?: string;
+  intervalSeconds?: number;
+  label: string;
+}
+
+export default function ResponsiveBannerCarousel({
+  slides,
+  fallbackImage,
+  fallbackAlt,
+  fallbackLink = '/products',
+  intervalSeconds = 5,
+  label,
+}: ResponsiveBannerCarouselProps) {
+  const [active, setActive] = useState(0);
+  const visibleSlides: Banner[] = slides.length > 0
+    ? slides
+    : [{
+        id: 'fallback-banner',
+        title: fallbackAlt,
+        image_url: fallbackImage,
+        link_url: fallbackLink,
+      }];
+
+  useEffect(() => {
+    setActive(0);
+  }, [slides.length]);
+
+  useEffect(() => {
+    if (visibleSlides.length < 2) return;
+    const timer = window.setInterval(() => {
+      setActive((current) => (current + 1) % visibleSlides.length);
+    }, Math.min(30, Math.max(2, intervalSeconds)) * 1000);
+    return () => window.clearInterval(timer);
+  }, [visibleSlides.length, intervalSeconds]);
+
+  const index = active % visibleSlides.length;
+  const slide = visibleSlides[index];
+  const desktopImage = slide.image_url || fallbackImage;
+  const mobileImage = slide.mobile_image_url || '';
+  const destination = slide.link_url || fallbackLink;
+  const alt = slide.title || fallbackAlt;
+
+  const image = (
+    <picture className="absolute inset-0 block h-full w-full">
+      {mobileImage && <source media="(max-width: 639px)" srcSet={mobileImage} />}
+      <img
+        key={desktopImage + mobileImage}
+        src={desktopImage}
+        alt={alt}
+        width={1920}
+        height={600}
+        loading={index === 0 ? 'eager' : 'lazy'}
+        fetchPriority={index === 0 ? 'high' : undefined}
+        decoding="async"
+        className="h-full w-full object-cover"
+        onError={(event) => {
+          event.currentTarget.onerror = null;
+          event.currentTarget.src = fallbackImage;
+        }}
+      />
+    </picture>
+  );
+
+  return (
+    <section
+      aria-roledescription="carousel"
+      aria-label={label}
+      className="bg-[#F8EDE7] py-4 sm:py-6"
+    >
+      <div className="container-page">
+        <div
+          className={`relative isolate overflow-hidden rounded-xl bg-[#F2E6DF] shadow-[0_12px_36px_rgba(74,13,21,0.10)] sm:rounded-2xl ${mobileImage ? 'aspect-[4/5] sm:aspect-[16/5]' : 'aspect-[16/5]'}`}
+        >
+          {destination.startsWith('/') ? (
+            <Link to={destination} aria-label={`Open ${alt}`} className="absolute inset-0 block focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-burgundy">
+              {image}
+            </Link>
+          ) : destination ? (
+            <a href={destination} target="_blank" rel="noopener noreferrer" aria-label={`Open ${alt}`} className="absolute inset-0 block focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-burgundy">
+              {image}
+            </a>
+          ) : image}
+
+          {visibleSlides.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={() => setActive((current) => (current - 1 + visibleSlides.length) % visibleSlides.length)}
+                aria-label="Previous banner"
+                className="absolute left-2 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink shadow-md transition hover:bg-white sm:left-4 sm:h-11 sm:w-11"
+              >
+                <ChevronLeft size={20} aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={() => setActive((current) => (current + 1) % visibleSlides.length)}
+                aria-label="Next banner"
+                className="absolute right-2 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink shadow-md transition hover:bg-white sm:right-4 sm:h-11 sm:w-11"
+              >
+                <ChevronRight size={20} aria-hidden />
+              </button>
+              <div className="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 gap-1.5 rounded-full bg-black/20 px-2 py-1.5 sm:bottom-4 sm:gap-2">
+                {visibleSlides.map((item, itemIndex) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActive(itemIndex)}
+                    aria-label={`Show banner ${itemIndex + 1}`}
+                    aria-current={itemIndex === index ? 'true' : undefined}
+                    className={`h-2 rounded-full transition-all ${itemIndex === index ? 'w-6 bg-white' : 'w-2 bg-white/65 hover:bg-white'}`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
