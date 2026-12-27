@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { ImagePlus, Loader2, X } from 'lucide-react';
+import { ExternalLink, ImagePlus, Loader2, Plus, Trash2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { supabase } from '../../lib/supabase';
 import type { CatalogProduct, Category } from '../../lib/types';
@@ -29,7 +29,7 @@ const EMPTY_FORM = {
 export default function ProductFormPanel({ open, product, categories, onClose, onSaved }: ProductFormPanelProps) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [galleryImages, setGalleryImages] = useState<string[]>([]);
-  const [instagramUrl, setInstagramUrl] = useState('');
+  const [showcaseLinks, setShowcaseLinks] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [availableCoupons, setAvailableCoupons] = useState<Array<{id:string;code:string}>>([]);
@@ -53,12 +53,12 @@ export default function ProductFormPanel({ open, product, categories, onClose, o
         is_featured: Boolean(product.is_featured),
       });
       setGalleryImages((product.product_media || []).slice().sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0)).map((media) => media.media_url).filter(Boolean));
-      setInstagramUrl(product.instagram_url || '');
+      setShowcaseLinks(Array.from(new Set([...(product.showcase_links || []), product.instagram_url || ''].map((url) => url.trim()).filter(Boolean))));
     } else {
       setSelectedCouponIds([]);
       setForm(EMPTY_FORM);
       setGalleryImages([]);
-      setInstagramUrl('');
+      setShowcaseLinks([]);
     }
   }, [open, product]);
 
@@ -92,12 +92,19 @@ export default function ProductFormPanel({ open, product, categories, onClose, o
       setError('Stock must be zero or greater.');
       return;
     }
-    if (instagramUrl.trim()) {
+    const normalizedShowcaseLinks = Array.from(new Set(
+      showcaseLinks.map((url) => url.trim()).filter(Boolean)
+    ));
+    if (normalizedShowcaseLinks.length > 10) {
+      setError('Add up to 10 external photo or video links per product.');
+      return;
+    }
+    for (const url of normalizedShowcaseLinks) {
       try {
-        const parsed = new URL(instagramUrl.trim());
-        if (parsed.protocol !== 'https:' || !['instagram.com', 'www.instagram.com'].includes(parsed.hostname)) throw new Error();
+        const parsed = new URL(url);
+        if (parsed.protocol !== 'https:') throw new Error();
       } catch {
-        setError('Enter a valid Instagram post, reel, or profile URL.');
+        setError('Each showcase link must be a valid HTTPS URL.');
         return;
       }
     }
@@ -112,7 +119,10 @@ export default function ProductFormPanel({ open, product, categories, onClose, o
         stock,
         category_id: form.category_id || null,
         description: form.description.trim() || null,
-        instagram_url: instagramUrl.trim() || null,
+        instagram_url: normalizedShowcaseLinks.find((url) => {
+          try { return new URL(url).hostname.toLowerCase().endsWith('instagram.com'); } catch { return false; }
+        }) || null,
+        showcase_links: normalizedShowcaseLinks,
         is_active: form.is_active,
         is_featured: form.is_featured,
       };
@@ -249,6 +259,52 @@ export default function ProductFormPanel({ open, product, categories, onClose, o
               <label htmlFor="product-description" className="admin-label">Description</label>
               <textarea id="product-description" rows={5} value={form.description} onChange={(event) => update('description', event.target.value)} className="admin-input resize-y" placeholder="Describe the gift, contents, and personalization options." />
             </div>
+
+            <section className="rounded-xl border border-subtle-border bg-white p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="admin-label mb-0">More photos & videos (optional)</p>
+                  <p className="mt-1 text-[0.65rem] leading-relaxed text-secondary-text">Add Instagram posts/Reels or any public HTTPS link to extra product photos and videos. Customers can open each link from the product page.</p>
+                </div>
+                <button
+                  type="button"
+                  disabled={showcaseLinks.length >= 10}
+                  onClick={() => setShowcaseLinks((current) => [...current, ''])}
+                  className="btn-secondary shrink-0 px-3 py-2 text-xs"
+                >
+                  <Plus size={14} /> Add link
+                </button>
+              </div>
+              {showcaseLinks.length > 0 ? (
+                <div className="mt-3 space-y-2.5">
+                  {showcaseLinks.map((url, index) => (
+                    <div key={index} className="flex min-w-0 items-center gap-2">
+                      <label htmlFor={`showcase-link-${index}`} className="sr-only">External media link {index + 1}</label>
+                      <input
+                        id={`showcase-link-${index}`}
+                        type="url"
+                        inputMode="url"
+                        value={url}
+                        onChange={(event) => setShowcaseLinks((current) => current.map((item, itemIndex) => itemIndex === index ? event.target.value : item))}
+                        className="admin-input min-w-0 flex-1"
+                        placeholder="https://www.instagram.com/reel/…"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowcaseLinks((current) => current.filter((_, itemIndex) => itemIndex !== index))}
+                        className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-subtle-border text-secondary-text hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                        aria-label={`Remove external media link ${index + 1}`}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-3 rounded-lg border border-dashed border-subtle-border p-3 text-xs text-secondary-text">No extra links added. This section is optional.</p>
+              )}
+              <p className="mt-2 flex items-center gap-1.5 text-[0.65rem] text-secondary-text"><ExternalLink size={12} /> Up to 10 links. They open safely in a new tab.</p>
+            </section>
 
             <div className="grid gap-3 rounded-xl border border-subtle-border bg-white p-4 sm:grid-cols-2">
               <label className="flex items-center gap-2.5 text-sm font-medium text-ink">

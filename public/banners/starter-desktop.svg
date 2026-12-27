@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="600" viewBox="0 0 1920 600" role="img" aria-labelledby="title desc">
+  <title id="title">Agrawal Gift Corner — thoughtful gifting</title>
+  <desc id="desc">A warm burgundy and champagne banner with elegant gift boxes, roses and a premium hamper.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffaf4"/><stop offset=".52" stop-color="#f7e8df"/><stop offset="1" stop-color="#e9c9bd"/></linearGradient>
+    <linearGradient id="wine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a52b43"/><stop offset=".55" stop-color="#771426"/><stop offset="1" stop-color="#4b0c1a"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8e8bd"/><stop offset=".5" stop-color="#c49a58"/><stop offset="1" stop-color="#98713b"/></linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffdf7"/><stop offset="1" stop-color="#e8d6bd"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="16"/><feOffset dy="12"/><feComponentTransfer><feFuncA type="linear" slope=".22"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#a67555" opacity=".15"/></pattern>
+  </defs>
+  <rect width="1920" height="600" fill="url(#bg)"/>
+  <rect width="1920" height="600" fill="url(#dots)"/>
+  <circle cx="1550" cy="60" r="420" fill="url(#glow)" opacity=".75"/>
+  <path d="M0 510C270 445 430 600 710 550S1110 510 1330 570s420 40 590-5v35H0Z" fill="#ead2c6" opacity=".65"/>
+  <path d="M0 0h24v600H0z" fill="#7b1426"/>
+  <path d="M24 0h5v600h-5z" fill="url(#gold)" opacity=".8"/>
+  <g transform="translate(130 150)">
+    <text x="0" y="0" fill="#9c6e50" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="6">AGRAWAL GIFT CORNER</text>
+    <path d="M0 24h330" stroke="#c29b68" stroke-width="2"/>
+    <text x="0" y="112" fill="#50101e" font-family="Georgia,serif" font-size="72" font-weight="700">Thoughtful gifts</text>
+    <text x="0" y="194" fill="#50101e" font-family="Georgia,serif" font-size="72" font-weight="700">for every moment.</text>
+    <text x="2" y="248" fill="#6f4b43" font-family="Arial,sans-serif" font-size="25" letter-spacing="1.5">Beautifully curated. Made to be remembered.</text>
+    <g transform="translate(0 300)">
+      <rect width="260" height="58" rx="29" fill="url(#wine)"/>
+      <text x="130" y="37" fill="#fffaf4" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" letter-spacing="2">EXPLORE GIFTS</text>
+      <path d="M218 29h18m-7-7 7 7-7 7" fill="none" stroke="#f5ddbb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <g filter="url(#shadow)">
+    <g transform="translate(1140 180)">
+      <rect x="0" y="165" width="390" height="205" rx="18" fill="url(#wine)"/>
+      <rect x="-18" y="142" width="426" height="56" rx="14" fill="#5b1020"/>
+      <path d="M178 144v228h50V144Z" fill="url(#gold)"/>
+      <path d="M0 267h390v27H0Z" fill="#a52a42" opacity=".9"/>
+      <path d="M194 144c-115-95-158-15-78 8 33 10 62-1 78-8Zm18 0c116-95 159-15 78 8-33 10-62-1-78-8Z" fill="#f0d5a3" stroke="#b78b4d" stroke-width="4"/>
+      <path d="M193 146c-15-40 4-69 24-68 21 1 24 39-24 68Z" fill="#f7e6c3" stroke="#b78b4d" stroke-width="4"/>
+      <rect x="42" y="205" width="125" height="82" rx="10" fill="#f1d9bb"/>
+      <path d="M94 205v82h22v-82Z" fill="#a82039"/>
+      <path d="M42 236h125" stroke="#a82039" stroke-width="12"/>
+      <rect x="55" y="219" width="100" height="48" rx="6" fill="none" stroke="#c59e67" stroke-width="2"/>
+      <text x="105" y="250" text-anchor="middle" fill="#681326" font-family="Georgia,serif" font-size="16">With love</text>
+    </g>
+    <g transform="translate(1500 290)">
+      <rect x="0" y="92" width="220" height="142" rx="12" fill="url(#paper)"/>
+      <rect x="-10" y="74" width="240" height="34" rx="8" fill="#e2c9a7"/>
+      <path d="M99 75v160h24V75Z" fill="url(#gold)"/>
+      <path d="M110 78c-66-62-93-12-46 5 20 7 37 0 46-5Zm8 0c66-62 93-12 46 5-20 7-37 0-46-5Z" fill="#8e172b" stroke="#66101f" stroke-width="3"/>
+    </g>
+    <g transform="translate(1660 120)">
+      <rect x="0" y="105" width="150" height="118" rx="10" fill="#731324"/>
+      <rect x="-8" y="88" width="166" height="30" rx="7" fill="#9b2439"/>
+      <path d="M67 89v134h20V89Z" fill="url(#gold)"/>
+      <path d="M78 91c-48-44-69-10-34 3 14 5 27 1 34-3Zm7 0c48-44 69-10 34 3-14 5-27 1-34-3Z" fill="#f4e5bf"/>
+      <circle cx="77" cy="154" r="22" fill="none" stroke="#e8cb91" stroke-width="2"/>
+      <path d="M77 138v32m-12-16h24" stroke="#e8cb91" stroke-width="2"/>
+    </g>
+  </g>
+  <g fill="none" stroke="#6d8b62" stroke-width="5" stroke-linecap="round" opacity=".85">
+    <path d="M1055 300c-16-90-42-140-90-185m87 178c30-98 72-154 126-183m-130 177c-68-70-118-94-178-99"/>
+    <path d="M1510 120c-10-50-35-84-70-108m80 110c35-55 68-84 110-101"/>
+  </g>
+  <g>
+    <g transform="translate(956 86)"><circle r="38" fill="#c65368"/><circle cx="-12" cy="-8" r="18" fill="#e98fa0"/><circle cx="13" cy="-6" r="17" fill="#f2b1b7"/><circle cx="0" cy="14" r="17" fill="#b6324e"/><circle r="8" fill="#d9a75f"/></g>
+    <g transform="translate(1016 62)"><circle r="32" fill="#d47b86"/><circle cx="-10" cy="-5" r="14" fill="#f3c2c3"/><circle cx="12" cy="-5" r="14" fill="#f4c4c4"/><circle cy="12" r="15" fill="#bf5268"/><circle r="6" fill="#d4a260"/></g>
+    <g transform="translate(1100 101)"><circle r="29" fill="#a82039"/><circle cx="-10" cy="-5" r="14" fill="#d65e73"/><circle cx="11" cy="-5" r="14" fill="#e88c9a"/><circle cy="12" r="13" fill="#8e1328"/><circle r="6" fill="#e7b96c"/></g>
+  </g>
+  <g fill="#fff" opacity=".75"><circle cx="820" cy="90" r="6"/><circle cx="870" cy="150" r="4"/><circle cx="1040" cy="430" r="5"/><circle cx="1770" cy="70" r="5"/><circle cx="1830" cy="500" r="4"/></g>
+  <path d="M90 548h1740" stroke="#bd965d" stroke-width="2" opacity=".45"/>
+</svg>

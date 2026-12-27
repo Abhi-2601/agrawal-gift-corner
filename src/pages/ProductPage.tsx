@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   Check,
   ChevronRight,
+  ExternalLink,
   Loader2,
   Minus,
   Plus,
@@ -41,6 +42,19 @@ function Stars({ rating, size = 14 }: { rating: number; size?: number }) {
       ))}
     </span>
   );
+}
+
+function showcaseLinkLabel(url: string, index: number): string {
+  try {
+    const host = new URL(url).hostname.toLowerCase().replace(/^www[.]/, '');
+    if (host.endsWith('instagram.com')) return `Instagram link ${index + 1}`;
+    if (host === 'youtu.be' || host.endsWith('youtube.com')) return `Watch video ${index + 1}`;
+    if (host.endsWith('tiktok.com')) return `Watch on TikTok ${index + 1}`;
+    if (host.endsWith('drive.google.com')) return `Open shared media ${index + 1}`;
+    return `View media link ${index + 1}`;
+  } catch {
+    return `View media link ${index + 1}`;
+  }
 }
 
 export default function ProductPage() {
@@ -187,6 +201,7 @@ export default function ProductPage() {
   const discount = getDiscountPercent(product);
   const category = productCategoryName(product);
   const inStock = Number(product.stock) > 0;
+  const showcaseLinks = Array.from(new Set([...(product.showcase_links || []), product.instagram_url || ''].map((url) => url.trim()).filter(Boolean)));
 
   return (
     <div className="bg-ivory">
@@ -246,10 +261,25 @@ export default function ProductPage() {
             </div>
 
             <p className="mt-4 text-sm leading-relaxed text-ink/65 sm:text-[0.95rem]">{product.description}</p>
-            {product.instagram_url && /^https?:\/\/(www\.)?instagram\.com\//i.test(product.instagram_url) && (
-              <a href={product.instagram_url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-lg border border-subtle-border bg-white px-4 py-2.5 text-sm font-semibold text-burgundy transition hover:bg-blush/40">
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-[17px] w-[17px]"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg> View more photos & videos on Instagram
-              </a>
+            {showcaseLinks.length > 0 && (
+              <section className="mt-4 rounded-xl border border-subtle-border bg-white p-4" aria-label="Additional product photos and videos">
+                <p className="text-sm font-semibold text-ink">More photos & videos</p>
+                <p className="mt-1 text-xs leading-relaxed text-secondary-text">Explore additional product photos, Reels and videos shared by our store.</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {showcaseLinks.map((url, index) => (
+                    <a
+                      key={url}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-subtle-border bg-[#FBF8F5] px-3 py-2 text-xs font-semibold text-burgundy transition hover:border-burgundy/30 hover:bg-blush/40"
+                    >
+                      <ExternalLink size={14} aria-hidden />
+                      {showcaseLinkLabel(url, index)}
+                    </a>
+                  ))}
+                </div>
+              </section>
             )}
 
             <div className="mt-5 flex flex-wrap items-baseline gap-3 border-y border-subtle-border py-4">
