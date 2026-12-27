@@ -25,15 +25,65 @@ export default function ResponsiveBannerCarousel({
   priority = false,
 }: ResponsiveBannerCarouselProps) {
   const [active, setActive] = useState(0);
-  const visibleSlides: Banner[] = slides.length > 0
-    ? slides
-    : [{
-        id: 'fallback-banner',
-        title: fallbackAlt,
-        image_url: fallbackImage,
-        mobile_image_url: fallbackMobileImage || null,
-        link_url: fallbackLink,
-      }];
+  const [readySlides, setReadySlides] = useState<Banner[]>([]);
+
+  useEffect(() => {
+    if (slides.length === 0) {
+      setReadySlides([]);
+      return;
+    }
+
+    let cancelled = false;
+    const isMobile = window.matchMedia('(max-width: 639px)').matches;
+    const isStarterAsset = (url?: string | null) =>
+      Boolean(url && /\/banners\/starter-(?:corporate-)?(?:desktop|mobile)\.svg$/i.test(url));
+
+    const preparedSlides = slides.map((slide) => ({
+      ...slide,
+      image_url: !slide.image_url || isStarterAsset(slide.image_url) ? fallbackImage : slide.image_url,
+      mobile_image_url: isStarterAsset(slide.mobile_image_url)
+        ? (fallbackMobileImage || fallbackImage)
+        : slide.mobile_image_url,
+    }));
+
+    const preload = async () => {
+      await Promise.all(preparedSlides.map(async (slide) => {
+        const source = (isMobile && slide.mobile_image_url) || slide.image_url;
+        if (!source) return;
+        const image = new Image();
+        image.src = source;
+        try {
+          if (typeof image.decode === 'function') {
+            await image.decode();
+          } else {
+            await new Promise<void>((resolve) => {
+              image.onload = () => resolve();
+              image.onerror = () => resolve();
+            });
+          }
+        } catch {
+          // Keep the current artwork visible if a remote banner cannot be decoded.
+        }
+      }));
+
+      if (!cancelled) setReadySlides(preparedSlides);
+    };
+
+    setReadySlides([]);
+    void preload();
+    return () => {
+      cancelled = true;
+    };
+  }, [slides, fallbackImage, fallbackMobileImage]);
+
+  const fallbackSlide: Banner = {
+    id: 'fallback-banner',
+    title: fallbackAlt,
+    image_url: fallbackImage,
+    mobile_image_url: fallbackMobileImage || null,
+    link_url: fallbackLink,
+  };
+  const visibleSlides: Banner[] = readySlides.length > 0 ? readySlides : [fallbackSlide];
 
   useEffect(() => {
     setActive(0);
@@ -69,7 +119,7 @@ export default function ResponsiveBannerCarousel({
         className="h-full w-full object-cover"
         onError={(event) => {
           event.currentTarget.onerror = null;
-          event.currentTarget.src = fallbackImage;
+          event.currentTarget.src = mobileImage || fallbackImage;
         }}
       />
     </picture>
