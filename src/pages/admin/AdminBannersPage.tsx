@@ -74,6 +74,10 @@ export default function AdminBannersPage() {
       toast.error('Add a banner title before saving.');
       return;
     }
+    if (!form.image_url) {
+      toast.error('Upload the desktop banner artwork before saving.');
+      return;
+    }
     setSaving(true);
     try {
       const payload = {
@@ -193,7 +197,7 @@ export default function AdminBannersPage() {
               <ImageUpload value={form.mobile_image_url} onChange={(url) => setForm((current) => ({ ...current, mobile_image_url: url }))} bucket="banners" label="Mobile banner (optional, recommended)" aspect="banner-mobile" />
               <p className="text-[0.65rem] leading-relaxed text-secondary-text">Upload a separate 4:5 mobile design for the best fit on phones. If you leave it empty, the desktop image is used on mobile without adding a text block.</p>
               <div>
-                <label htmlFor="banner-title" className="admin-label">Title *</label>
+                <label htmlFor="banner-title" className="admin-label">Banner name (admin only) *</label>
                 <input id="banner-title" required value={form.title} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} className="admin-input" placeholder="e.g. The festive edit" />
               </div>
               <div><label htmlFor="banner-eyebrow" className="admin-label">Legacy eyebrow (not overlaid on image)</label><input id="banner-eyebrow" value={form.eyebrow} onChange={(event) => setForm((current) => ({ ...current, eyebrow: event.target.value }))} className="admin-input" placeholder="Optional internal note" /></div>
