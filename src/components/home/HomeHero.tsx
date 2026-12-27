@@ -41,6 +41,7 @@ export default function HomeHero() {
       fallbackLink="/products"
       intervalSeconds={intervalSeconds}
       label="Featured gift collections"
+      priority
     />
   );
 }
