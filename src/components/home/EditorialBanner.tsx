@@ -26,8 +26,8 @@ export default function EditorialBanner({
   return (
     <ResponsiveBannerCarousel
       slides={banners}
-      fallbackImage="/banners/starter-desktop.svg"
-      fallbackMobileImage="/banners/starter-mobile.svg"
+      fallbackImage="/banners/starter-corporate-desktop.svg"
+      fallbackMobileImage="/banners/starter-corporate-mobile.svg"
       fallbackAlt={title}
       fallbackLink={to}
       intervalSeconds={intervalSeconds}
