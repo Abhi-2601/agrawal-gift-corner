@@ -10,6 +10,7 @@ interface ResponsiveBannerCarouselProps {
   fallbackLink?: string;
   intervalSeconds?: number;
   label: string;
+  priority?: boolean;
 }
 
 export default function ResponsiveBannerCarousel({
@@ -19,6 +20,7 @@ export default function ResponsiveBannerCarousel({
   fallbackLink = '/products',
   intervalSeconds = 5,
   label,
+  priority = false,
 }: ResponsiveBannerCarouselProps) {
   const [active, setActive] = useState(0);
   const visibleSlides: Banner[] = slides.length > 0
@@ -58,8 +60,8 @@ export default function ResponsiveBannerCarousel({
         alt={alt}
         width={1920}
         height={600}
-        loading={index === 0 ? 'eager' : 'lazy'}
-        fetchPriority={index === 0 ? 'high' : undefined}
+        loading={priority && index === 0 ? 'eager' : 'lazy'}
+        fetchPriority={priority && index === 0 ? 'high' : undefined}
         decoding="async"
         className="h-full w-full object-cover"
         onError={(event) => {
