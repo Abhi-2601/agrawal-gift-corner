@@ -6,6 +6,7 @@ import type { Banner } from '../../lib/types';
 interface ResponsiveBannerCarouselProps {
   slides: Banner[];
   fallbackImage: string;
+  fallbackMobileImage?: string;
   fallbackAlt: string;
   fallbackLink?: string;
   intervalSeconds?: number;
@@ -16,6 +17,7 @@ interface ResponsiveBannerCarouselProps {
 export default function ResponsiveBannerCarousel({
   slides,
   fallbackImage,
+  fallbackMobileImage,
   fallbackAlt,
   fallbackLink = '/products',
   intervalSeconds = 5,
@@ -29,6 +31,7 @@ export default function ResponsiveBannerCarousel({
         id: 'fallback-banner',
         title: fallbackAlt,
         image_url: fallbackImage,
+        mobile_image_url: fallbackMobileImage || null,
         link_url: fallbackLink,
       }];
 
