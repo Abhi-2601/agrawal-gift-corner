@@ -18,7 +18,6 @@ interface EditorialBannerProps {
  */
 export default function EditorialBanner({
   title,
-  image,
   to,
   banners = [],
   intervalSeconds = 5,
