@@ -192,6 +192,7 @@ export default function AdminBannersPage() {
               <div className="rounded-lg border border-burgundy/10 bg-[#FBF6F2] p-3">
                 <p className="text-xs font-semibold text-ink">Image-first banner</p>
                 <p className="mt-1 text-[0.68rem] leading-relaxed text-secondary-text">The storefront displays the complete banner artwork without a separate text panel. Put any headline or button artwork inside the image itself. The title below is only used to identify the banner in admin and for accessibility.</p>
+                <div className="mt-2 grid gap-2 text-[0.68rem] font-semibold text-burgundy sm:grid-cols-2"><p>Desktop / laptop: 1920 × 600 px (16:5)</p><p>Mobile / phone: 1080 × 1350 px (4:5)</p></div>
               </div>
               <ImageUpload value={form.image_url} onChange={(url) => setForm((current) => ({ ...current, image_url: url }))} bucket="banners" label="Desktop / laptop banner" aspect="banner" />
               <ImageUpload value={form.mobile_image_url} onChange={(url) => setForm((current) => ({ ...current, mobile_image_url: url }))} bucket="banners" label="Mobile banner (optional, recommended)" aspect="banner-mobile" />
