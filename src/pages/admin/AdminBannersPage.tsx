@@ -17,6 +17,7 @@ const EMPTY_FORM = {
   cta_label: '',
   link_url: '',
   image_url: '',
+  mobile_image_url: '',
   position: 'home_top',
   sort_order: '0',
   start_date: '',
@@ -82,6 +83,7 @@ export default function AdminBannersPage() {
         cta_label: form.cta_label.trim() || null,
         link_url: form.link_url.trim() || null,
         image_url: form.image_url || null,
+        mobile_image_url: form.mobile_image_url || null,
         position: form.position,
         sort_order: Number(form.sort_order) || 0,
         start_date: form.start_date ? new Date(form.start_date).toISOString() : null,
@@ -115,6 +117,7 @@ export default function AdminBannersPage() {
       cta_label: banner.cta_label || '',
       link_url: banner.link_url || '',
       image_url: banner.image_url || '',
+      mobile_image_url: banner.mobile_image_url || '',
       position: banner.position || 'home_top',
       sort_order: String(banner.sort_order ?? 0),
       start_date: toLocalInput(banner.start_date),
@@ -182,14 +185,20 @@ export default function AdminBannersPage() {
           <form onSubmit={save} className="admin-card h-fit p-5">
             <h2 className="font-playfair text-lg font-bold text-ink">{editingId ? 'Edit banner' : 'New banner'}</h2>
             <div className="mt-4 space-y-4">
-              <ImageUpload value={form.image_url} onChange={(url) => setForm((current) => ({ ...current, image_url: url }))} bucket="banners" label="Banner image (optional)" aspect="banner" />
+              <div className="rounded-lg border border-burgundy/10 bg-[#FBF6F2] p-3">
+                <p className="text-xs font-semibold text-ink">Image-first banner</p>
+                <p className="mt-1 text-[0.68rem] leading-relaxed text-secondary-text">The storefront displays the complete banner artwork without a separate text panel. Put any headline or button artwork inside the image itself. The title below is only used to identify the banner in admin and for accessibility.</p>
+              </div>
+              <ImageUpload value={form.image_url} onChange={(url) => setForm((current) => ({ ...current, image_url: url }))} bucket="banners" label="Desktop / laptop banner" aspect="banner" />
+              <ImageUpload value={form.mobile_image_url} onChange={(url) => setForm((current) => ({ ...current, mobile_image_url: url }))} bucket="banners" label="Mobile banner (optional, recommended)" aspect="banner-mobile" />
+              <p className="text-[0.65rem] leading-relaxed text-secondary-text">Upload a separate 4:5 mobile design for the best fit on phones. If you leave it empty, the desktop image is used on mobile without adding a text block.</p>
               <div>
                 <label htmlFor="banner-title" className="admin-label">Title *</label>
                 <input id="banner-title" required value={form.title} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} className="admin-input" placeholder="e.g. The festive edit" />
               </div>
-              <div><label htmlFor="banner-eyebrow" className="admin-label">Small heading / eyebrow</label><input id="banner-eyebrow" value={form.eyebrow} onChange={(event) => setForm((current) => ({ ...current, eyebrow: event.target.value }))} className="admin-input" placeholder="e.g. Made for celebrations" /></div>
-              <div><label htmlFor="banner-description" className="admin-label">Description</label><textarea id="banner-description" rows={3} value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} className="admin-input resize-y" placeholder="Write the description for this banner…" /></div>
-              <div><label htmlFor="banner-cta" className="admin-label">Button text</label><input id="banner-cta" value={form.cta_label} onChange={(event) => setForm((current) => ({ ...current, cta_label: event.target.value }))} className="admin-input" placeholder="e.g. Shop now" /></div>
+              <div><label htmlFor="banner-eyebrow" className="admin-label">Legacy eyebrow (not overlaid on image)</label><input id="banner-eyebrow" value={form.eyebrow} onChange={(event) => setForm((current) => ({ ...current, eyebrow: event.target.value }))} className="admin-input" placeholder="Optional internal note" /></div>
+              <div><label htmlFor="banner-description" className="admin-label">Legacy description (not overlaid on image)</label><textarea id="banner-description" rows={2} value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} className="admin-input resize-y" placeholder="Optional internal note" /></div>
+              <div><label htmlFor="banner-cta" className="admin-label">Legacy button label (not overlaid on image)</label><input id="banner-cta" value={form.cta_label} onChange={(event) => setForm((current) => ({ ...current, cta_label: event.target.value }))} className="admin-input" placeholder="Optional" /></div>
               <div>
                 <label htmlFor="banner-link" className="admin-label">Link URL</label>
                 <input id="banner-link" value={form.link_url} onChange={(event) => setForm((current) => ({ ...current, link_url: event.target.value }))} className="admin-input" placeholder="/products?cat=Festive" />
@@ -222,8 +231,9 @@ export default function AdminBannersPage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 {banners.map((banner) => (
                   <article key={banner.id} className="admin-card overflow-hidden">
-                    <div className="aspect-[16/7] bg-sand">
+                    <div className="relative aspect-[16/5] bg-sand">
                       <img src={banner.image_url || FALLBACK_BANNER_IMAGE} alt={banner.title || ''} className="h-full w-full object-cover" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = FALLBACK_BANNER_IMAGE; }} />
+                      {banner.mobile_image_url && <span className="absolute bottom-2 right-2 rounded-full bg-white/95 px-2 py-1 text-[0.6rem] font-bold text-burgundy shadow">Mobile image added</span>}
                     </div>
                     <div className="p-4">
                       <div className="flex items-start justify-between gap-2"><div><h3 className="font-playfair text-lg font-bold text-ink">{banner.title || 'Untitled banner'}</h3><p className="mt-0.5 text-[0.68rem] text-secondary-text">{banner.position?.replace(/_/g, ' ')}</p></div><StatusBadge status={banner.is_active === false ? 'hidden' : 'active'} /></div>
