@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import heroImage from '../../assets/home/hero.webp';
 import { supabase } from '../../lib/supabase';
 import { getActiveBanners } from '../../services/productService';
 import type { Banner } from '../../lib/types';
@@ -36,7 +35,8 @@ export default function HomeHero() {
   return (
     <ResponsiveBannerCarousel
       slides={banners}
-      fallbackImage={heroImage}
+      fallbackImage="/banners/starter-desktop.svg"
+      fallbackMobileImage="/banners/starter-mobile.svg"
       fallbackAlt="Thoughtful gifts for every occasion"
       fallbackLink="/products"
       intervalSeconds={intervalSeconds}
