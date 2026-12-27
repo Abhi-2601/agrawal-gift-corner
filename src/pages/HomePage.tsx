@@ -11,6 +11,7 @@ import type { Banner, CatalogProduct } from '../lib/types';
 export default function HomePage() {
   const [products, setProducts] = useState<CatalogProduct[]>([]);
   const [banners, setBanners] = useState<Banner[]>([]);
+  const [bannersLoading, setBannersLoading] = useState(true);
   const [middleInterval, setMiddleInterval] = useState(5);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -19,18 +20,30 @@ export default function HomePage() {
     setLoading(true);
     setError(null);
     try {
-      const [catalog, activeBanners] = await Promise.all([
-        getProducts({ limit: 5 }),
-        getActiveBanners().catch(() => []),
-      ]);
+      const catalog = await getProducts({ limit: 5 });
       setProducts(catalog);
-      setBanners(activeBanners.filter((item) => item.position === 'home_middle' && item.image_url));
     } catch (loadError: any) {
       setProducts([]);
       setError(loadError?.message || 'The collection is temporarily unavailable.');
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+    void getActiveBanners()
+      .then((rows) => {
+        if (mounted) setBanners(rows.filter((item) => item.position === 'home_middle' && item.image_url));
+      })
+      .catch((loadError) => {
+        console.error('Could not load homepage middle banners:', loadError);
+        if (mounted) setBanners([]);
+      })
+      .finally(() => {
+        if (mounted) setBannersLoading(false);
+      });
+    return () => { mounted = false; };
   }, []);
 
   useEffect(() => {
@@ -71,6 +84,7 @@ export default function HomePage() {
         to={editorial.to}
         cta="Shop festive gifts"
         banners={banners}
+        isLoading={bannersLoading}
         intervalSeconds={middleInterval}
       />
     </div>
