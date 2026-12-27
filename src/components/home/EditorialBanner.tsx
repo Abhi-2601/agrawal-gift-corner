@@ -10,6 +10,7 @@ interface EditorialBannerProps {
   eyebrow?: string;
   banners?: Banner[];
   intervalSeconds?: number;
+  isLoading?: boolean;
 }
 
 /**
@@ -21,14 +22,12 @@ export default function EditorialBanner({
   to,
   banners = [],
   intervalSeconds = 5,
+  isLoading = false,
 }: EditorialBannerProps) {
   return (
     <ResponsiveBannerCarousel
       slides={banners}
-      fallbackImage="/banners/starter-corporate-desktop.svg"
-      fallbackMobileImage="/banners/starter-corporate-mobile.svg"
-      fallbackAlt={title}
-      fallbackLink={to}
+      isLoading={isLoading}
       intervalSeconds={intervalSeconds}
       label="More gift collections"
     />
