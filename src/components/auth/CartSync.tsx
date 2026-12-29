@@ -6,50 +6,19 @@ import { useCartStore, type CartItem } from '../../hooks/useCartStore';
 function validItems(value: unknown): CartItem[] {
   if (!Array.isArray(value)) return [];
   return value.filter((item): item is CartItem =>
-    !!item &&
-    typeof item.id === 'string' &&
-    !!item.product &&
-    typeof item.product.id === 'string' &&
-    typeof item.product.name === 'string' &&
-    Number.isFinite(Number(item.quantity)) &&
-    Number(item.quantity) > 0
+    !!item && typeof item.id === 'string' && !!item.product &&
+    typeof item.product.id === 'string' && typeof item.product.name === 'string' &&
+    Number.isFinite(Number(item.quantity)) && Number(item.quantity) > 0
   ).map((item) => ({
     ...item,
     quantity: Math.max(1, Math.floor(Number(item.quantity))),
-    customization: typeof item.customization === 'string'
-      ? item.customization.slice(0, 500)
-      : undefined,
+    customization: typeof item.customization === 'string' ? item.customization.slice(0, 500) : undefined,
   }));
 }
 
-function mergeCartItems(remoteItems: CartItem[], localItems: CartItem[]): CartItem[] {
-  const merged = [...remoteItems];
-  for (const local of localItems) {
-    if (merged.some((item) => item.id === local.id)) continue;
-    const matchIndex = merged.findIndex((item) =>
-      item.product.id === local.product.id &&
-      (item.customization || '') === (local.customization || '')
-    );
-    if (matchIndex === -1) {
-      merged.push(local);
-      continue;
-    }
-    const existing = merged[matchIndex];
-    const stock = Math.max(0, Math.floor(Number(existing.product.stock) || 0));
-    merged[matchIndex] = {
-      ...existing,
-      quantity: Math.min(
-        stock > 0 ? stock : Math.max(existing.quantity, local.quantity),
-        existing.quantity + local.quantity
-      ),
-    };
-  }
-  return merged;
-}
-
 /**
- * Keeps the signed-in customer's cart in Supabase and broadcasts changes
- * across browsers/devices through Supabase Realtime.
+ * Syncs account cart changes through Realtime, with a lightweight database
+ * polling fallback in case a browser misses a Realtime event.
  */
 export default function CartSync() {
   const userId = useAuthStore((state) => state.user?.id ?? null);
@@ -57,7 +26,6 @@ export default function CartSync() {
 
   useEffect(() => {
     if (authLoading) return;
-
     if (!userId) {
       useCartStore.getState().replaceItems([]);
       return;
@@ -67,24 +35,16 @@ export default function CartSync() {
     let ready = false;
     let initialized = false;
     let applyingRemote = false;
-    let pendingRemoteItems: CartItem[] | null = null;
+    let saving = false;
+    let lastRemoteUpdatedAt = 0;
+    let pendingRemote: { items: CartItem[]; updatedAt: number } | null = null;
     let saveTimer: ReturnType<typeof setTimeout> | undefined;
+    let pollTimer: ReturnType<typeof setInterval> | undefined;
     let unsubscribeStore: (() => void) | undefined;
 
-    const save = async () => {
-      if (!active || !ready) return;
-      const items = validItems(useCartStore.getState().items);
-      const { error } = await supabase
-        .from('customer_carts')
-        .upsert(
-          { profile_id: userId, items, updated_at: new Date().toISOString() },
-          { onConflict: 'profile_id' }
-        );
-      if (error) console.error('Could not sync account cart:', error);
-    };
-
-    const applyRemoteItems = (items: CartItem[]) => {
-      if (!active) return;
+    const applyRemote = (items: CartItem[], updatedAt: number) => {
+      if (!active || updatedAt < lastRemoteUpdatedAt) return;
+      lastRemoteUpdatedAt = updatedAt;
       if (saveTimer) {
         clearTimeout(saveTimer);
         saveTimer = undefined;
@@ -94,13 +54,46 @@ export default function CartSync() {
       applyingRemote = false;
     };
 
+    const save = async () => {
+      if (!active || !ready || saving) return;
+      saving = true;
+      const updatedAt = Date.now();
+      const items = validItems(useCartStore.getState().items);
+      const { error } = await supabase.from('customer_carts').upsert(
+        { profile_id: userId, items, updated_at: new Date(updatedAt).toISOString() },
+        { onConflict: 'profile_id' }
+      );
+      saving = false;
+      if (error) {
+        console.error('Could not sync account cart:', error);
+        return;
+      }
+      lastRemoteUpdatedAt = Math.max(lastRemoteUpdatedAt, updatedAt);
+    };
+
+    const pollRemote = async () => {
+      if (!active || !ready || saving || saveTimer) return;
+      const { data, error } = await supabase
+        .from('customer_carts')
+        .select('items, updated_at')
+        .eq('profile_id', userId)
+        .maybeSingle();
+      if (!active || error || !data) {
+        if (error) console.error('Could not refresh account cart:', error);
+        return;
+      }
+      const updatedAt = Date.parse(data.updated_at || '') || 0;
+      if (updatedAt > lastRemoteUpdatedAt) {
+        applyRemote(validItems(data.items), updatedAt);
+      }
+    };
+
     const initialize = async () => {
       if (initialized || !active) return;
       initialized = true;
-
       const { data, error } = await supabase
         .from('customer_carts')
-        .select('items')
+        .select('items, updated_at')
         .eq('profile_id', userId)
         .maybeSingle();
 
@@ -111,50 +104,50 @@ export default function CartSync() {
         return;
       }
 
-      const localItems = validItems(useCartStore.getState().items);
-      const remoteItems = validItems(data?.items);
-
-      // A realtime event received during the initial read is newer than that
-      // read. Otherwise, an existing server cart is authoritative: merging a
-      // stale local snapshot here could resurrect items removed on another device.
-      const nextItems = pendingRemoteItems ?? (data ? remoteItems : localItems);
-      pendingRemoteItems = null;
-      applyRemoteItems(nextItems);
+      const serverItems = validItems(data?.items);
+      const serverUpdatedAt = Date.parse(data?.updated_at || '') || 0;
+      const pending = pendingRemote;
+      pendingRemote = null;
+      if (pending && pending.updatedAt >= serverUpdatedAt) {
+        applyRemote(pending.items, pending.updatedAt);
+      } else if (data) {
+        applyRemote(serverItems, serverUpdatedAt);
+      } else {
+        ready = true;
+        await save();
+      }
       ready = true;
 
       unsubscribeStore = useCartStore.subscribe((state, previous) => {
         if (!ready || applyingRemote || state.items === previous.items) return;
         if (saveTimer) clearTimeout(saveTimer);
-        saveTimer = setTimeout(() => { void save(); }, 350);
+        saveTimer = setTimeout(() => {
+          saveTimer = undefined;
+          void save();
+        }, 300);
       });
 
-      // Create the server row for first-time customers or persist their initial
-      // local cart. Existing remote carts are re-saved only to normalize data.
-      await save();
+      // Realtime is the fast path; polling recovers missed events or a
+      // temporarily disconnected channel without requiring a page refresh.
+      pollTimer = setInterval(() => { void pollRemote(); }, 2500);
     };
 
-    const channel = supabase
-      .channel(`customer-cart-${userId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'customer_carts',
-          filter: `profile_id=eq.${userId}`,
-        },
-        (payload) => {
-          const nextItems = payload.eventType === 'DELETE'
-            ? []
-            : validItems((payload.new as { items?: unknown } | null)?.items);
-
-          if (!ready) {
-            pendingRemoteItems = nextItems;
-            return;
-          }
-          applyRemoteItems(nextItems);
+    const channel = supabase.channel(`customer-cart-${userId}`)
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'customer_carts',
+        filter: `profile_id=eq.${userId}`,
+      }, (payload) => {
+        const row = payload.new as { items?: unknown; updated_at?: string } | null;
+        const updatedAt = Date.parse(row?.updated_at || '') || Date.now();
+        const items = payload.eventType === 'DELETE' ? [] : validItems(row?.items);
+        if (!ready) {
+          pendingRemote = { items, updatedAt };
+          return;
         }
-      )
+        applyRemote(items, updatedAt);
+      })
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') void initialize();
         if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
@@ -166,6 +159,7 @@ export default function CartSync() {
       active = false;
       ready = false;
       if (saveTimer) clearTimeout(saveTimer);
+      if (pollTimer) clearInterval(pollTimer);
       unsubscribeStore?.();
       void supabase.removeChannel(channel);
     };
