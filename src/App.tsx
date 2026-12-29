@@ -57,8 +57,8 @@ export default function App() {
       <AuthBootstrap />
       <ScrollToTop />
       <Toaster
-        position="bottom-right"
-        containerStyle={{ bottom: '92px', right: '20px' }}
+        position="top-right"
+        containerStyle={{ top: '205px', right: '20px', bottom: 'auto', zIndex: 10000 }}
         toastOptions={{
           style: {
             background: '#2D2320',
