@@ -55,7 +55,15 @@ export default function CartSync() {
     };
 
     const save = async () => {
-      if (!active || !ready || saving) return;
+      if (!active || !ready) return;
+      if (saving) {
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          saveTimer = undefined;
+          void save();
+        }, 300);
+        return;
+      }
       saving = true;
       const updatedAt = Date.now();
       const items = validItems(useCartStore.getState().items);
