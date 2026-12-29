@@ -58,6 +58,7 @@ export default function App() {
       <ScrollToTop />
       <Toaster
         position="bottom-right"
+        containerStyle={{ bottom: '92px', right: '20px' }}
         toastOptions={{
           style: {
             background: '#2D2320',
