@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ComponentType, FormEvent } from 'react';
-import { ChevronDown, Gift, Heart, MapPin, ShieldCheck, Truck, X } from 'lucide-react';
+import { ChevronDown, Heart, MapPin, ShieldCheck, Truck, X } from 'lucide-react';
 import { useAuthStore } from '../../hooks/useAuth';
 import { supabase } from '../../lib/supabase';
 import {
@@ -27,7 +27,6 @@ interface Highlight {
 }
 
 const HIGHLIGHTS: Highlight[] = [
-  { show: 'flex', icon: Gift, text: 'Free delivery on orders above ₹999' },
   { show: 'hidden sm:flex', icon: Truck, text: 'Handcrafted & carefully packed' },
   { show: 'hidden lg:flex', icon: ShieldCheck, text: '100% quality assured' },
   { show: 'hidden lg:flex', icon: Heart, text: 'Make every moment special' },
