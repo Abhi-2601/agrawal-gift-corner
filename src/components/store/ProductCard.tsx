@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, ShoppingBag, Sparkles } from 'lucide-react';
+import { Check, ShoppingBag } from 'lucide-react';
 import { useCartStore } from '../../hooks/useCartStore';
 import {
   getDiscountPercent,
@@ -46,18 +46,11 @@ export default function ProductCard({ product, compact = false }: ProductCardPro
           />
         </Link>
 
-        <div className="absolute left-2 top-2 flex max-w-[72%] flex-wrap gap-1">
-          {discount > 0 && (
-            <span className="rounded-full bg-burgundy/95 px-2 py-1 text-[0.58rem] font-bold uppercase tracking-wide text-white shadow-sm">
-              {discount}% off
-            </span>
-          )}
-          {product.is_featured && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-1 text-[0.58rem] font-bold text-burgundy shadow-sm backdrop-blur">
-              <Sparkles size={10} /> Bestseller
-            </span>
-          )}
-        </div>
+        {discount > 0 && (
+          <span className="absolute left-0 top-2 rounded-r-sm bg-burgundy px-1.5 py-0.5 text-[0.58rem] font-bold leading-tight text-white shadow-sm">
+            {discount}% OFF
+          </span>
+        )}
 
         <WishlistButton productId={product.id} className="absolute right-2 top-2 h-8 w-8" />
       </div>
