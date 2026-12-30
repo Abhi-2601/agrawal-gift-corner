@@ -16,7 +16,7 @@ import { useCartStore } from '../hooks/useCartStore';
 import { useShippingSettings } from '../hooks/useShippingSettings';
 import { supabase } from '../lib/supabase';
 import { formatCurrency } from '../lib/utils';
-import { getEffectivePrice } from '../lib/catalog';
+import { getCartShipping, getEffectivePrice } from '../lib/catalog';
 import { getSavedDeliveryPincode, isValidDeliveryPincode, normalizeDeliveryPincode, saveDeliveryPincode } from '../lib/deliveryPincode';
 
 export default function CheckoutPage() {
@@ -53,7 +53,7 @@ export default function CheckoutPage() {
   });
 
   const subtotal = items.reduce((sum, item) => sum + getEffectivePrice(item.product) * item.quantity, 0);
-  const shipping = subtotal >= threshold ? 0 : fee;
+  const shipping = getCartShipping(items, fee, threshold, subtotal);
   const total = subtotal + shipping - (appliedCoupon?.discount || 0);
 
   const applyCoupon = async () => {
@@ -314,7 +314,7 @@ export default function CheckoutPage() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-xs font-semibold text-ink">{item.product.name}</p>
                     <p className="mt-0.5 text-[0.68rem] text-secondary-text">Qty {item.quantity} × {formatCurrency(getEffectivePrice(item.product))}</p>
-                    {item.customization && <p className="mt-0.5 line-clamp-1 text-[0.65rem] text-burgundy">Note: {item.customization}</p>}
+                    {item.product.size_value != null && <p className="mt-0.5 text-[0.65rem] text-secondary-text">Size: {item.product.size_value} {item.product.size_unit || 'piece'}</p>}{item.customization && <p className="mt-0.5 line-clamp-1 text-[0.65rem] text-burgundy">Note: {item.customization}</p>}
                   </div>
                   <p className="text-xs font-semibold text-ink">{formatCurrency(getEffectivePrice(item.product) * item.quantity)}</p>
                 </div>

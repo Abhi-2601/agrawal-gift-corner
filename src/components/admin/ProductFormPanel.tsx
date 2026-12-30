@@ -20,6 +20,9 @@ const EMPTY_FORM = {
   price: '',
   sale_price: '',
   stock: '0',
+  size_value: '',
+  size_unit: 'piece',
+  shipping_fee: '',
   category_id: '',
   description: '',
   is_active: true,
@@ -47,6 +50,9 @@ export default function ProductFormPanel({ open, product, categories, onClose, o
         price: String(product.price ?? ''),
         sale_price: product.sale_price == null ? '' : String(product.sale_price),
         stock: String(product.stock ?? 0),
+        size_value: product.size_value == null ? '' : String(product.size_value),
+        size_unit: product.size_unit || 'piece',
+        shipping_fee: product.shipping_fee == null ? '' : String(product.shipping_fee),
         category_id: product.category_id || '',
         description: product.description || '',
         is_active: product.is_active !== false,
@@ -75,6 +81,8 @@ export default function ProductFormPanel({ open, product, categories, onClose, o
     const price = Number(form.price);
     const salePrice = form.sale_price.trim() === '' ? null : Number(form.sale_price);
     const stock = Number(form.stock);
+    const sizeValue = form.size_value.trim() === '' ? null : Number(form.size_value);
+    const shippingFee = form.shipping_fee.trim() === '' ? null : Number(form.shipping_fee);
 
     if (!form.name.trim()) {
       setError('Product name is required.');
@@ -88,6 +96,8 @@ export default function ProductFormPanel({ open, product, categories, onClose, o
       setError('Sale price must be a positive number lower than the regular price.');
       return;
     }
+    if (sizeValue !== null && (!Number.isFinite(sizeValue) || sizeValue <= 0)) { setError('Size must be greater than zero.'); return; }
+    if (shippingFee !== null && (!Number.isFinite(shippingFee) || shippingFee < 0)) { setError('Shipping fee must be zero or greater.'); return; }
     if (!Number.isFinite(stock) || stock < 0) {
       setError('Stock must be zero or greater.');
       return;
@@ -117,6 +127,9 @@ export default function ProductFormPanel({ open, product, categories, onClose, o
         price,
         sale_price: salePrice,
         stock,
+        size_value: sizeValue,
+        size_unit: sizeValue === null ? null : form.size_unit,
+        shipping_fee: shippingFee,
         category_id: form.category_id || null,
         description: form.description.trim() || null,
         instagram_url: normalizedShowcaseLinks.find((url) => {
@@ -254,6 +267,16 @@ export default function ProductFormPanel({ open, product, categories, onClose, o
                 <input id="product-stock" type="number" min="0" step="1" value={form.stock} onChange={(event) => update('stock', event.target.value)} className="admin-input" placeholder="0" />
               </div>
             </div>
+
+            <section className="rounded-xl border border-subtle-border bg-white p-4">
+              <p className="admin-label">Product size & shipping (optional)</p>
+              <p className="mb-3 text-[0.68rem] text-secondary-text">Size is the quantity of the selected unit in one product. Shipping fee is charged per selected unit.</p>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div><label htmlFor="product-size-value" className="admin-label">Size / quantity</label><input id="product-size-value" type="number" min="0.001" step="any" value={form.size_value} onChange={(event) => update('size_value', event.target.value)} className="admin-input" placeholder="Optional" /></div>
+                <div><label htmlFor="product-size-unit" className="admin-label">Unit</label><select id="product-size-unit" value={form.size_unit} onChange={(event) => update('size_unit', event.target.value)} className="admin-input"><option value="piece">Piece</option><option value="kg">Kilogram (kg)</option><option value="g">Gram (g)</option><option value="litre">Litre</option><option value="ml">Millilitre (ml)</option><option value="dozen">Dozen</option><option value="box">Box</option><option value="pack">Pack</option></select></div>
+                <div><label htmlFor="product-shipping-fee" className="admin-label">Shipping ₹ / unit</label><input id="product-shipping-fee" type="number" min="0" step="0.01" value={form.shipping_fee} onChange={(event) => update('shipping_fee', event.target.value)} className="admin-input" placeholder="Optional" /></div>
+              </div>
+            </section>
 
             <div>
               <label htmlFor="product-description" className="admin-label">Description</label>

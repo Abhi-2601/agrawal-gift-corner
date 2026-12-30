@@ -257,7 +257,7 @@ export default function ProductPage() {
               ) : (
                 <span>New arrival</span>
               )}
-              {product.sku && <span>SKU: {product.sku}</span>}
+              {product.sku && <span>SKU: {product.sku}</span>}{product.size_value != null && <span>Size: {product.size_value} {product.size_unit || 'piece'}</span>}
             </div>
 
             <p className="mt-4 text-sm leading-relaxed text-ink/65 sm:text-[0.95rem]">{product.description}</p>

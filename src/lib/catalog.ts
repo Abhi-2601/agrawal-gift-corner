@@ -53,6 +53,9 @@ export function toCartProduct(product: CatalogProduct): Product {
     categoryId: product.category_id ?? '',
     tags: [],
     stock: Number(product.stock) || 0,
+    size_value: product.size_value == null ? undefined : Number(product.size_value),
+    size_unit: product.size_unit || undefined,
+    shipping_fee: product.shipping_fee == null ? undefined : Number(product.shipping_fee),
     rating: 5,
     reviewCount: 0,
     isFeatured: Boolean(product.is_featured),
@@ -64,4 +67,10 @@ export function toCartProduct(product: CatalogProduct): Product {
 
 export function productCategoryName(product: CatalogProduct): string {
   return product.categories?.name || 'Handcrafted gift';
+}
+
+export function getCartShipping(items: Array<{ product: Pick<Product, 'shipping_fee' | 'size_value'>; quantity: number }>, defaultFee: number, threshold: number, subtotal: number): number {
+  let custom = 0; let needsDefault = false;
+  for (const item of items) { const fee = item.product.shipping_fee; if (fee == null) needsDefault = true; else custom += Math.max(0, Number(fee) || 0) * Math.max(0, Number(item.product.size_value) || 1) * Math.max(0, Number(item.quantity) || 0); }
+  return custom + (needsDefault && subtotal < threshold ? Math.max(0, defaultFee) : 0);
 }

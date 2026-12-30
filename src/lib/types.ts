@@ -15,6 +15,9 @@ export interface CatalogProduct {
   sale_price: number | null;
   sku: string | null;
   stock: number;
+  size_value?: number | null;
+  size_unit?: string | null;
+  shipping_fee?: number | null;
   instagram_url?: string | null;
   showcase_links?: string[] | null;
   category_id: string | null;
@@ -47,6 +50,9 @@ export interface Product {
   categoryId: string;
   tags: string[];
   stock: number;
+  size_value?: number;
+  size_unit?: string;
+  shipping_fee?: number;
   rating: number;
   reviewCount: number;
   isFeatured: boolean;

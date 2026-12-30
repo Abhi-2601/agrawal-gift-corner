@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronRight, Minus, Plus, ShieldCheck, ShoppingBag, Truck, X, Tag } from 'lucide-react';
 import { useCartStore } from '../hooks/useCartStore';
 import { useShippingSettings } from '../hooks/useShippingSettings';
-import { getEffectivePrice } from '../lib/catalog';
+import { getCartShipping, getEffectivePrice } from '../lib/catalog';
 import { formatCurrency } from '../lib/utils';
 import { supabase } from '../lib/supabase';
 import { toCartProduct } from '../lib/catalog';
@@ -15,7 +15,7 @@ export default function CartPage() {
   const [confirmClear, setConfirmClear] = useState(false);
   const subtotal = getSubtotal();
   const savings = getTotalSavings();
-  const shipping = subtotal >= threshold ? 0 : fee;
+  const shipping = getCartShipping(items, fee, threshold, subtotal);
   const total = subtotal + shipping;
   const remaining = Math.max(0, threshold - subtotal);
   const progress = threshold > 0 ? Math.min(100, subtotal / threshold * 100) : 100;
@@ -80,7 +80,7 @@ export default function CartPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0"><Link to={`/product/${item.product.id}`} className="line-clamp-2 font-semibold leading-snug text-ink hover:text-burgundy sm:text-base">{item.product.name}</Link>
-                        {item.product.sku && <p className="mt-1 text-[0.68rem] text-secondary-text">SKU: {item.product.sku}</p>}
+                        {item.product.sku && <p className="mt-1 text-[0.68rem] text-secondary-text">SKU: {item.product.sku}</p>}{item.product.size_value != null && <p className="mt-1 text-[0.68rem] text-secondary-text">Size: {item.product.size_value} {item.product.size_unit || 'piece'}</p>}
                         <p className={`mt-1 text-[0.68rem] font-semibold ${stock ? 'text-emerald-700' : 'text-red-700'}`}>{stock ? (stock <= 5 ? `Only ${stock} left in stock` : 'In stock') : 'Currently unavailable'}</p>
                       </div>
                       <button type="button" onClick={() => removeItem(item.id)} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-secondary-text hover:bg-red-50 hover:text-red-700" aria-label={`Remove ${item.product.name}`}><X size={17} /></button>
