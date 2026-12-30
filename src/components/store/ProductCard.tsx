@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, ShoppingBag } from 'lucide-react';
+import { Check, ShoppingBag, Sparkles } from 'lucide-react';
 import { useCartStore } from '../../hooks/useCartStore';
 import {
   getDiscountPercent,
@@ -56,6 +56,11 @@ export default function ProductCard({ product, compact = false }: ProductCardPro
       </div>
 
       <div className={`flex flex-1 flex-col ${compact ? 'gap-2 p-3.5' : 'gap-2.5 p-4'}`}>
+        {product.is_featured && (
+          <span className="inline-flex w-fit items-center gap-1 text-[0.6rem] font-semibold leading-none text-burgundy/75">
+            <Sparkles size={10} aria-hidden /> Bestseller
+          </span>
+        )}
         <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-secondary-text/80">
           {productCategoryName(product)}
         </p>
